@@ -12,8 +12,7 @@
 \newcommand{\chmd}{\textsc{chmd}}
 \newcommand{\pp}{\,pp}
 
-\title{Where Personal Memory Is Lost When Moving Between AI Assistants,\\
-and a Structured Memory That Loses Less}
+\title{Where Personal Memory Is Lost When Moving Between AI Assistants, and a Structured Memory That Loses Less}
 \author{Ray Tian\\ University of Waterloo}
 \date{Draft, November 2026}
 
@@ -35,8 +34,8 @@ and $+21.2$\pp{} more than the original \chmd. The gain replicates with readers 
 the public LoCoMo benchmark ($+3.5$ and $+7.8$\pp). It does not hold everywhere: on LongMemEval all static memories score
 9--16\% while retrieval scores 48\%, and on very long histories ($\approx$1M characters) the summary wins at 4{,}000
 characters, a failure our decomposition attributes to the writer, not to extraction. On the author's own four-year
-history, the released tool's memory beats the assistant's own exported self-description at 4{,}000 and 16{,}000
-characters. All code, synthetic data, model-call logs and pre-registrations are released.
+history, the released tool's memory beats the old assistant's own self-description at 4{,}000 and 16{,}000
+characters. Code, data generator, pre-registrations and an evidence script are released.
 \end{abstract}
 
 \section{Introduction}
@@ -118,8 +117,9 @@ mentioned in passing (relatives and their jobs, places, pets, allergies, instrum
 and previous values; it excludes hypotheticals, wishes, other people's plans and negations. A second \emph{recall
 pass} shows the model each batch together with what was already extracted and asks only for what is missing.
 
-\paragraph{L2: canonical facts.} An LLM merges duplicate and evolving L1 facts. The invariant
-$\bigcup_c \text{covers}(c)=\text{L1 ids}$ is asserted; any L1 fact the model drops is restored verbatim.
+\paragraph{L2: canonical facts.} An LLM merges duplicate and evolving L1 facts. Code asserts the
+invariant that the canonical facts together cover every L1 fact id, $\bigcup_c \text{covers}(c)=\text{L1}$; any L1
+fact the model drops is restored verbatim.
 
 \paragraph{L3/L4: budgeted profile.} \emph{Change 2 (writer).} Instead of free prose, the writer fills fixed slots in a
 fixed order (name; where the user lives, now and before; education; job; main project and stack; family and friends;
@@ -148,7 +148,7 @@ school, city and projects, so leakage from a model's prior knowledge is detectab
 
 \paragraph{Sets.} S (30 personas, development, dev/test split); H (15, seen during development, so not held out);
 \textbf{H2} (20, seed 31337), \textbf{H3} (60, seed 4242) and \textbf{H4} (100, seed 5151), each pre-registered
-before any of its outputs existed; scale-L (12 personas $\times$ 320 conversations) and scale-XL
+before any of its outputs existed (\S\ref{sec:repro} says how this is documented); scale-L (12 personas $\times$ 320 conversations) and scale-XL
 (12 $\times$ 1{,}280, $\approx$960k user characters).
 
 \paragraph{Baselines.} \texttt{summary@B}: the same model summarises the history hierarchically (chunks of 40k
@@ -346,14 +346,19 @@ report judge agreement instead. One model family (Gemma) builds every memory in 
 extractor, merger and writer (\S\ref{sec:extractor}) covers only 10 personas. For histories of
 $\approx$1M characters the hierarchical summary baseline needed a guard: when a level of chunk notes did not shrink,
 notes are cut to their budget (otherwise the recursion does not terminate); shorter histories are unaffected. The real-data study has a single user, the
-author. The method trades abstention for accuracy. All experiments ran on one hosted endpoint; a short outage
-forced two reader substitutions, which are recorded as amendments in the pre-registrations.
+author. The method trades abstention for accuracy. All experiments ran on one hosted endpoint; outages of individual models
+forced three reader substitutions (the Qwen reader planned for H2 was dropped; the H4 second reader moved from
+Mistral to Llama and then to Phi-4), each recorded as an amendment before the affected outputs existed.
 
-\section{Reproducibility, data and ethics}
+\section{Reproducibility, data and ethics}\label{sec:repro}
 
-Code (tool, generator, pipeline, analysis), synthetic data, the three pre-registrations with their SHA-256 hashes and
-timestamps, and the model-call cache for all synthetic and public-benchmark runs are released. A script recomputes
-every table from raw rows; re-scoring all 202{,}898 stored synthetic answers reproduces every stored correctness flag.
+Code (tool, generator, pipeline, analysis) and the three pre-registrations are public; the synthetic data are
+regenerated exactly from the released generator and seeds. Each pre-registration's SHA-256 hash and UTC time were
+recorded locally when it was written; the files were first committed publicly only after the experiments, so the
+public commit does not by itself prove the order, and we say so plainly. The model-call cache (every prompt and
+reply of the synthetic and public-benchmark runs, about 0.5\,GB) is available on request; replaying it reproduces
+every run without model calls. A script recomputes every table from raw rows; re-scoring all 240{,}976 stored
+synthetic answers reproduces every stored correctness flag.
 The author's own conversations are not released; only aggregate numbers are reported. The software and experiment
 scripts were developed with the help of AI coding assistants; all reported numbers come from the released scripts.
 
