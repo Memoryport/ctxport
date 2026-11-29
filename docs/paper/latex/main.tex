@@ -13,7 +13,7 @@
 \newcommand{\pp}{\,pp}
 
 \title{Where Personal Memory Is Lost When Moving Between AI Assistants, and a Structured Memory That Loses Less}
-\author{Ray Tian\\ University of Waterloo}
+\author{Ray Tian \and Eric Zuo\\ University of Waterloo}
 \date{Draft, November 2026}
 
 \begin{document}
@@ -33,7 +33,7 @@ questions than an LLM summary of the same history at 1{,}400 characters and $+2.
 and $+21.2$\pp{} more than the original \chmd. The gain replicates with readers from four model families (with Phi-4 as reader, pooled $+6.1$\pp) and on
 the public LoCoMo benchmark ($+3.5$ and $+7.8$\pp). It does not hold everywhere: on LongMemEval all static memories score
 9--16\% while retrieval scores 48\%, and on very long histories ($\approx$1M characters) the summary wins at 4{,}000
-characters, a failure our decomposition attributes to the writer, not to extraction. On the author's own four-year
+characters, a failure our decomposition attributes to the writer, not to extraction. On the first author's own four-year
 history, the released tool's memory beats the old assistant's own self-description at 4{,}000 and 16{,}000
 characters. Code, data generator, pre-registrations and an evidence script are released.
 \end{abstract}
@@ -143,7 +143,7 @@ over chat apps and coding agents, mixed with filler conversations, in English an
 values from the same pool in other people's mouths, hypotheticals and negations, and three slots per persona are
 never stated (abstention questions). Question types: single fact, long-tail, current value, previous value,
 preference, list, count, multi-hop, abstain. A persona in the held-out sets has 80 conversations, on average
-312k characters (65k from the user) and 29 facts, and about 29 questions. Value pools avoid the author's own
+312k characters (65k from the user) and 29 facts, and about 29 questions. Value pools avoid the first author's own
 school, city and projects, so leakage from a model's prior knowledge is detectable.
 
 \paragraph{Sets.} S (30 personas, development, dev/test split); H (15, seen during development, so not held out);
@@ -301,9 +301,9 @@ evaluating that writer at scale is future work.
 
 \subsection{Real data: one user, four years}
 
-We ran the released tool on the author's own history (ChatGPT export plus coding-agent logs, 2023--2026, 2{,}808
-ChatGPT conversations). 307 questions were drafted from the author's own messages (not from any memory) and
-anchored to a year (``in 2024, \dots''); the author confirmed the answers. Answers were graded by two LLM judges
+We ran the released tool on the first author's own history (ChatGPT export plus coding-agent logs, 2023--2026, 2{,}808
+ChatGPT conversations). 307 questions were drafted from the first author's own messages (not from any memory) and
+anchored to a year (``in 2024, \dots''); the first author confirmed the answers. Answers were graded by two LLM judges
 (Llama~3.3 70B and Mistral Small; correct only if both agree; Cohen's $\kappa=0.92$). The baseline is the
 self-description the old assistant gave when asked to summarise what it knows about the user. With a Gemma reader,
 the tool's memory beats that self-description by $+6.5$\pp{} [$+2.3$, $+11.1$] at 4{,}000 characters and $+8.1$\pp{}
@@ -346,7 +346,7 @@ report judge agreement instead. One model family (Gemma) builds every memory in 
 extractor, merger and writer (\S\ref{sec:extractor}) covers only 10 personas. For histories of
 $\approx$1M characters the hierarchical summary baseline needed a guard: when a level of chunk notes did not shrink,
 notes are cut to their budget (otherwise the recursion does not terminate); shorter histories are unaffected. The real-data study has a single user, the
-author. The method trades abstention for accuracy. All experiments ran on one hosted endpoint; outages of individual models
+first author. The method trades abstention for accuracy. All experiments ran on one hosted endpoint; outages of individual models
 forced three reader substitutions (the Qwen reader planned for H2 was dropped; the H4 second reader moved from
 Mistral to Llama and then to Phi-4), each recorded as an amendment before the affected outputs existed.
 
@@ -359,8 +359,12 @@ public commit does not by itself prove the order, and we say so plainly. The mod
 reply of the synthetic and public-benchmark runs, about 0.5\,GB) is available on request; replaying it reproduces
 every run without model calls. A script recomputes every table from raw rows; re-scoring all 240{,}976 stored
 synthetic answers reproduces every stored correctness flag.
-The author's own conversations are not released; only aggregate numbers are reported. The software and experiment
+The first author's own conversations are not released; only aggregate numbers are reported. The software and experiment
 scripts were developed with the help of AI coding assistants; all reported numbers come from the released scripts.
+
+\paragraph{Author contributions.} R.T.\ and E.Z.\ developed the research question and the method together,
+built the tool and the experiment code, and ran and analysed the experiments. R.T.\ wrote the paper; the
+real-data case study uses R.T.'s own history.
 
 \begin{thebibliography}{99}\small
 \bibitem{packer2023memgpt} C.~Packer, S.~Wooders, K.~Lin, V.~Fang, S.~G.~Patil, I.~Stoica, J.~E.~Gonzalez.
