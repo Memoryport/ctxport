@@ -30,10 +30,17 @@
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/rows-spur_spur-gemma4.jsonl",
-   "sha256": "ca8ca267e6f79c655b42dca3e3ca4ab47061833c22d59ee5c0820abaa9dc98b7",
-   "bytes": 10030133,
-   "lines": 35755,
-   "modified": "2026-11-28T10:13:57Z"
+   "sha256": "5b8070bda550002530b5674831ec172d008e3ccd1abbac2cdc62d2c556f9b297",
+   "bytes": 10518513,
+   "lines": 37505,
+   "modified": "2026-11-29T13:22:08Z"
+  },
+  {
+   "path": "synth/S/results/spur_spur-gemma4/rows-spur_spur-gemma4.rescued.jsonl",
+   "sha256": "c135b8766ef80d0f1dfebe44794cb2981c157f74fd5c1dd5d3ba1d4f348acf63",
+   "bytes": 12031902,
+   "lines": 37505,
+   "modified": "2026-11-29T14:03:48Z"
   },
   {
    "path": "synth/S/results/claude_haiku/cost.jsonl",
@@ -44,10 +51,10 @@
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/cost.jsonl",
-   "sha256": "aa0669331c24228170aaf0f213693c0b03f96187f9ddef898dc48f19581a96f7",
-   "bytes": 77898,
+   "sha256": "1dbec6864c0ef212c495b1f0438dc4ce762937a3317ee9725e9817a8e3279888",
+   "bytes": 81497,
    "lines": 30,
-   "modified": "2026-11-28T10:12:59Z"
+   "modified": "2026-11-29T13:21:50Z"
   },
   {
    "path": "synth/S/results/claude_haiku/contexts/p00.json",
@@ -261,213 +268,213 @@
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p00.json",
-   "sha256": "103188b6460a2a07854dd0d9aa1fce4a13abd088edac543c53dd66ca8529bf08",
-   "bytes": 360269,
+   "sha256": "75d24a113357b946abac6be41a4eee8e5f74fbd312b84214d3c51f6d065afd57",
+   "bytes": 365643,
    "lines": null,
-   "modified": "2026-11-28T10:08:47Z"
+   "modified": "2026-11-29T09:34:52Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p01.json",
-   "sha256": "11ea3b03018fa92f063e133812ec0d7daa7036de83a493d78b7a17dd3d46abbc",
-   "bytes": 354458,
+   "sha256": "5cba7c578268d6da7e4906fd1a90e65f092ddbe5746d42f1c38c9e4a4a04bb08",
+   "bytes": 361507,
    "lines": null,
-   "modified": "2026-11-28T10:08:51Z"
+   "modified": "2026-11-29T09:39:47Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p02.json",
-   "sha256": "9b9cc9cd8d2d8ce8e048aec46ded0cd63d37e92eeb383e81ab05c6f571f32847",
-   "bytes": 360700,
+   "sha256": "5c890b1c9437ddf586557c2ef1cbb6ef40d8ca156e23415d4924f2eb94709bcf",
+   "bytes": 365705,
    "lines": null,
-   "modified": "2026-11-28T10:12:41Z"
+   "modified": "2026-11-29T09:54:37Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p03.json",
-   "sha256": "7931eacac47854fe056f38e7b51563a532a93e813ade2596e3cb1edaafd872cd",
-   "bytes": 317851,
+   "sha256": "e7982b9e2fbdb4c2e198573d91fd69e4d2c4d8b975573eeb1c2c40c24405e82d",
+   "bytes": 322770,
    "lines": null,
-   "modified": "2026-11-28T10:07:55Z"
+   "modified": "2026-11-29T09:35:00Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p04.json",
-   "sha256": "e166f8197e5aef46ba388ea960b205cc826d71569907033589ea3176661b07b6",
-   "bytes": 366914,
+   "sha256": "534bbc9fec681b3e800a5cfad32def707e624d76819f6556763c04e0f9718e6e",
+   "bytes": 376592,
    "lines": null,
-   "modified": "2026-11-28T10:08:38Z"
+   "modified": "2026-11-29T13:21:50Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p05.json",
-   "sha256": "f7ad66ed79ec8568a5826840788a1dcd3a7762688ccada280da0837260fecb75",
-   "bytes": 344168,
+   "sha256": "c95325c0665d5948ab70ab51be447433021fb31ad44d2f450e7bdb4cab94e333",
+   "bytes": 348152,
    "lines": null,
-   "modified": "2026-11-28T10:08:54Z"
+   "modified": "2026-11-29T13:12:32Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p06.json",
-   "sha256": "3de47a410e39a2aff3ec01549c39bfcd697d61f890397da06fcf054150d5dd1c",
-   "bytes": 352745,
+   "sha256": "db21c618fcdd2fb45b0a67a5a06db4c9791277fbb40dbdf7fb3879e8dd2a36f3",
+   "bytes": 362045,
    "lines": null,
-   "modified": "2026-11-28T10:08:38Z"
+   "modified": "2026-11-29T09:39:40Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p07.json",
-   "sha256": "be33798a0d52bc722760263acbf9fb1f6a528b1b9e0913e4f577b8803b128c5a",
-   "bytes": 321444,
+   "sha256": "320082889c914937f9c3c2ccec1dc44ba89cf013fe1c4384c1c175d957039375",
+   "bytes": 325199,
    "lines": null,
-   "modified": "2026-11-28T10:08:33Z"
+   "modified": "2026-11-29T09:33:20Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p08.json",
-   "sha256": "aa98b2c903df7be9869c5b62b91af322e6ed2140ba6dffa5760ecf36ed2c36fd",
-   "bytes": 323972,
+   "sha256": "7fe855a209aa2bcca9da22cbcae31a9f4ada0ad6eb2bdae8c4216fa19cccb354",
+   "bytes": 328626,
    "lines": null,
-   "modified": "2026-11-28T10:09:01Z"
+   "modified": "2026-11-29T09:35:15Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p09.json",
-   "sha256": "4cdde04b9e4886461de16b1b23ba1d3cc25b05ecff1bdfdc3fb56b70fe7785a3",
-   "bytes": 327496,
+   "sha256": "bc90848e2e04270dfd54c59086ec7f8ba3f5ce4592b91bbac9154da88b9e230b",
+   "bytes": 331599,
    "lines": null,
-   "modified": "2026-11-28T10:12:59Z"
+   "modified": "2026-11-29T10:06:33Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p10.json",
-   "sha256": "1c6b02fc2cf0dec1d78be4a9b647c54fec761c1dd7f96ba94a23e865ea9bc367",
-   "bytes": 315573,
+   "sha256": "25d13a80a3767b8cb437045b421c93b42be70a9404b385c3dd0e29f4d446ba9e",
+   "bytes": 318820,
    "lines": null,
-   "modified": "2026-11-28T10:09:08Z"
+   "modified": "2026-11-29T09:33:26Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p11.json",
-   "sha256": "489dd18a97c8eca7e846ee01d7be851ceebb4b57593febf712a417a4a0e56855",
-   "bytes": 321360,
+   "sha256": "16b3ccd23d0e73f65d191a84253b40fe61d43f5721540a3b2dad6d3854965cb7",
+   "bytes": 326266,
    "lines": null,
-   "modified": "2026-11-28T10:09:18Z"
+   "modified": "2026-11-29T09:34:30Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p12.json",
-   "sha256": "6ab1d4189b6e2b0c7d88649ef8fcfddfb367a103a2022a5c02fd5727b803f4f7",
-   "bytes": 358794,
+   "sha256": "27f12faa3eef667deca9aabb836e5d7778d66c50a1d2c31f98be4389a55102be",
+   "bytes": 364763,
    "lines": null,
-   "modified": "2026-11-28T10:09:18Z"
+   "modified": "2026-11-29T09:35:22Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p13.json",
-   "sha256": "1edbc69ded0a71e1d7d17f63a528544525a125a3f0f131fc48d65e769de6c8dd",
-   "bytes": 325534,
+   "sha256": "1473125cbed7e42adb1aaf80498c3f7b6e74afd7005d288ce2a6c7d962f43c93",
+   "bytes": 334920,
    "lines": null,
-   "modified": "2026-11-28T10:09:35Z"
+   "modified": "2026-11-29T10:17:54Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p14.json",
-   "sha256": "9ed4f28dca4e736c91bbfc0e219de73d224961688dfcabacd064d507d2177990",
-   "bytes": 331126,
+   "sha256": "354e7a0630b91e50c802fb601fabf1e45fdcde8762bdf9441b3053801d0da8b0",
+   "bytes": 335516,
    "lines": null,
-   "modified": "2026-11-28T10:09:22Z"
+   "modified": "2026-11-29T09:34:26Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p15.json",
-   "sha256": "d9e76f591cff82af49883bc7ba1a17190ac7a7a080d0be198e89b5b17d7ebb72",
-   "bytes": 370764,
+   "sha256": "905aae3349ac0671850b90b054638c641d204c834a1bfd8c225461307b34659b",
+   "bytes": 376017,
    "lines": null,
-   "modified": "2026-11-28T10:09:27Z"
+   "modified": "2026-11-29T09:38:58Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p16.json",
-   "sha256": "2c9eea9c82a5d9927f191bdd08776dfffae5f5d1256c4e2a02bddb3cb15c5a75",
-   "bytes": 368428,
+   "sha256": "1521fde4c9bfe836c17e25ddb349ad0bb2beabcf57f2bf2ec8d125be8d956b73",
+   "bytes": 374774,
    "lines": null,
-   "modified": "2026-11-28T10:09:47Z"
+   "modified": "2026-11-29T09:39:16Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p17.json",
-   "sha256": "49eecffe33baf5e10d7dfb5d66d6253432e3ba79a7f6a02f491f2ffd7257d935",
-   "bytes": 351079,
+   "sha256": "1835ec917bec7a25bb7f4a149374edf2696db810f33ddb3bf56797138d4a7d1d",
+   "bytes": 361860,
    "lines": null,
-   "modified": "2026-11-28T10:09:51Z"
+   "modified": "2026-11-29T13:12:39Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p18.json",
-   "sha256": "04e2158b1a5d682d1bd2ddc5bcc69f47ee2c03bc27b699fa3379a4be2a2e6d8f",
-   "bytes": 335562,
+   "sha256": "abcbba064e770d72fb6f30cd56edda9c30224ad0c8417d0b61c78e06f44eb5ef",
+   "bytes": 340570,
    "lines": null,
-   "modified": "2026-11-28T10:09:46Z"
+   "modified": "2026-11-29T09:44:07Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p19.json",
-   "sha256": "e056fb3616703fa8b0ea45fc7cbbdfbcb5b57c65ab5606e79ca107c86ee8ab1c",
-   "bytes": 317649,
+   "sha256": "0869b66d250ae907b7b0d21a7bb4226e0241a1190d94bd9b829945e446b3ab87",
+   "bytes": 322633,
    "lines": null,
-   "modified": "2026-11-28T10:09:53Z"
+   "modified": "2026-11-29T09:39:15Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p20.json",
-   "sha256": "e504bdfb97ac86f8a949f3c05ecb51e2b8bcb2a83bbe9448e172e727a7c93447",
-   "bytes": 321286,
+   "sha256": "f49c8403a9208ea22b694931a6adb4059e50c68868353d9a3ee251444a07386b",
+   "bytes": 324795,
    "lines": null,
-   "modified": "2026-11-28T10:10:10Z"
+   "modified": "2026-11-29T09:33:25Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p21.json",
-   "sha256": "9953c5c161898e1f1194215e59915cc17ea67c65aea3282679fa3a0a484f223e",
-   "bytes": 303832,
+   "sha256": "f2894978b89940cf41045fcd7641cc40c4e21c9823caa40c54dc285ac816b0a2",
+   "bytes": 307064,
    "lines": null,
-   "modified": "2026-11-28T10:09:59Z"
+   "modified": "2026-11-29T09:34:23Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p22.json",
-   "sha256": "3dbc03d1d05983fe90c463bc3922734e5cd8d4f6ad3babbcc22133f0c36a8c72",
-   "bytes": 328169,
+   "sha256": "93f51fc1e3f334ec13778a2f438e41f32967b4564588faf82adc247dbf1f60b0",
+   "bytes": 333768,
    "lines": null,
-   "modified": "2026-11-28T10:10:10Z"
+   "modified": "2026-11-29T09:39:16Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p23.json",
-   "sha256": "d93dc3fd40c0485f9552530d565193f073cfc36135246dd8fbe52c7c91b83cd2",
-   "bytes": 327035,
+   "sha256": "4d42d2d02febd234547ad66ec931e164a4f9ad3364e14e598938a01c2fb56b36",
+   "bytes": 331329,
    "lines": null,
-   "modified": "2026-11-28T10:10:09Z"
+   "modified": "2026-11-29T09:34:56Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p24.json",
-   "sha256": "835efd7e76e84c9bf9cd12d5c75cb2744e8da9f0bb457d764763ace409f96e0c",
-   "bytes": 371004,
+   "sha256": "b0e7b0fb8fbe280e8fa3efd3dda91b318e7f83d2509fb1f4be012fae452819fe",
+   "bytes": 376602,
    "lines": null,
-   "modified": "2026-11-28T10:10:17Z"
+   "modified": "2026-11-29T09:39:06Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p25.json",
-   "sha256": "8c5ef0e3f5959be9071b48a4fa3579a4f5cfc2d5fdfff926dd106605875a8820",
-   "bytes": 339872,
+   "sha256": "9c6ef97ca37f0b3b461a01d3552ea25dfa7fb4b58bc44f4d204b436a5aaba8e3",
+   "bytes": 344506,
    "lines": null,
-   "modified": "2026-11-28T10:10:25Z"
+   "modified": "2026-11-29T09:38:52Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p26.json",
-   "sha256": "08618b9940206d89dff1dcca70dd5332eeaa434b303579d8affed538b640e8a2",
-   "bytes": 314398,
+   "sha256": "fd8bbca30b70de24fce2d580cfb5940c318ac4129183f61dea8081b82d215c5a",
+   "bytes": 318196,
    "lines": null,
-   "modified": "2026-11-28T10:10:34Z"
+   "modified": "2026-11-29T09:33:22Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p27.json",
-   "sha256": "370176c944bfa39a49695de49bb1d521606fec2bbafd8e447b05f8699c1fb53c",
-   "bytes": 348731,
+   "sha256": "6ea752e8e63f01a96ca97f907d30f91c626aba1a57aad174aff38e151910a12d",
+   "bytes": 352663,
    "lines": null,
-   "modified": "2026-11-28T10:12:00Z"
+   "modified": "2026-11-29T13:12:38Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p28.json",
-   "sha256": "8c5876b7d5a72eb38299438387b98d5ee37f6f62effcdca59d25c81f7b5c6ebf",
-   "bytes": 331313,
+   "sha256": "b589052dc3e2cd5b0dd38639fed738461c6a67f649dbe08bc47fa1456747ea09",
+   "bytes": 335541,
    "lines": null,
-   "modified": "2026-11-28T10:10:45Z"
+   "modified": "2026-11-29T09:34:37Z"
   },
   {
    "path": "synth/S/results/spur_spur-gemma4/contexts/p29.json",
-   "sha256": "0d6544d9bc87ff656a4f165513991841317bb19506be3ed8f0a7a66592036bba",
-   "bytes": 341159,
+   "sha256": "bf007e53dd21887d39c11e76f9794071657d39197147b764642abd03b2e2e452",
+   "bytes": 346603,
    "lines": null,
-   "modified": "2026-11-28T10:10:38Z"
+   "modified": "2026-11-29T09:35:18Z"
   },
   {
    "path": "synth/S/p00/questions.jsonl",
@@ -1827,6 +1834,13 @@
    "modified": "2026-11-28T23:29:56Z"
   },
   {
+   "path": "synth/H3/results/spur_spur-gemma4/rows-spur_spur-gemma4.rescued.jsonl",
+   "sha256": "bad48447512a450b10f449a5c32a2e6aa2430e19ccafb356886da697f78935ea",
+   "bytes": 7184806,
+   "lines": 22575,
+   "modified": "2026-11-29T09:45:30Z"
+  },
+  {
    "path": "synth/H3/results/spur_spur-gemma4/rows-spur_spur-phi4.jsonl",
    "sha256": "0fd1099a93963b96256496612c7d15140294a5d2537be90bc3ac51f683ccc932",
    "bytes": 2889854,
@@ -3111,10 +3125,17 @@
  "synth/H4": [
   {
    "path": "synth/H4/results/spur_spur-gemma4/rows-spur_spur-gemma4.jsonl",
-   "sha256": "e7d2249b344821126dcd512b45b15590e85764d435ead1fce3a5093e94d8db7e",
-   "bytes": 10511390,
-   "lines": 37804,
-   "modified": "2026-11-29T03:27:43Z"
+   "sha256": "13f4e02c35d6f698bfb5fc608fa2fb132c69e376b9ef9a29729e8a7ff22619a3",
+   "bytes": 22051408,
+   "lines": 78516,
+   "modified": "2026-11-29T13:09:38Z"
+  },
+  {
+   "path": "synth/H4/results/spur_spur-gemma4/rows-spur_spur-gemma4.rescued.jsonl",
+   "sha256": "7afa8356b4347a985c28757ad1f6f170af61fa02b371fd6d4b5d850ab2a14ee5",
+   "bytes": 25217706,
+   "lines": 78516,
+   "modified": "2026-11-29T14:23:41Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/rows-spur_spur-phi4.jsonl",
@@ -3125,710 +3146,710 @@
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/cost.jsonl",
-   "sha256": "5ac82db6776d747ed62436b8200d66bd299f9eb6bad4dcb2ad7ea9efc1d6ebc6",
-   "bytes": 1725,
-   "lines": 1,
-   "modified": "2026-11-29T03:27:36Z"
+   "sha256": "701efa9b312e00cd37c80271c8cc50cc091117a7bc0b024aa400dd69962a3626",
+   "bytes": 212863,
+   "lines": 100,
+   "modified": "2026-11-29T13:08:12Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p00.json",
-   "sha256": "4be27ce1e82053960109a71d05e9c580ce848c56d58e692dc6fd4b83a193ebdd",
-   "bytes": 298413,
+   "sha256": "6736ae5cbe63eb4161d67084597f5652a349884693e60d65cb75bb95ce1005b8",
+   "bytes": 323834,
    "lines": null,
-   "modified": "2026-11-29T02:27:01Z"
+   "modified": "2026-11-29T09:29:11Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p01.json",
-   "sha256": "5e233e1e1b2ff2fafa8670b7260f777db2db1dda8995eaa70ce234f257d80e7a",
-   "bytes": 296098,
+   "sha256": "596818b2c4e7e75f7f82c0747f90432cb19160a4c07a00326346eb75dcf40abf",
+   "bytes": 326143,
    "lines": null,
-   "modified": "2026-11-29T02:49:59Z"
+   "modified": "2026-11-29T09:46:48Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p02.json",
-   "sha256": "828949504b084ce7777e101566bcc0f96931d250b2c3a7ddef7b78466c0cbab7",
-   "bytes": 292403,
+   "sha256": "a0bb4d9d65b311304f5c3fdcfd16b1252962d21086bcc10a16f349e108f10bb7",
+   "bytes": 316645,
    "lines": null,
-   "modified": "2026-11-29T02:31:03Z"
+   "modified": "2026-11-29T09:30:21Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p03.json",
-   "sha256": "398bc2b04844cdcac3a5811a6f7ca8239bf762ce976c67cce9debc4bf6898573",
-   "bytes": 294464,
+   "sha256": "5e98ceb27f5750234086055c470b37818e515691de96b0169a20c3c8f9d50ef9",
+   "bytes": 321485,
    "lines": null,
-   "modified": "2026-11-29T03:05:05Z"
+   "modified": "2026-11-29T09:35:25Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p04.json",
-   "sha256": "558f70b66759ca16b5ce88a3e864b6b9b1d1d1d525d30e7fc1ae4a89a404accd",
-   "bytes": 297133,
+   "sha256": "b05fc85c11e4b206c48d8f8582ca9b927bfba3b9c87c3adea842785b4e2075b1",
+   "bytes": 329073,
    "lines": null,
-   "modified": "2026-11-29T03:09:29Z"
+   "modified": "2026-11-29T09:35:30Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p05.json",
-   "sha256": "28261909155a1633d9a2022ff8119a266ada79e7cb9707c991bb65c6cc34e760",
-   "bytes": 287014,
+   "sha256": "dd4ff69a8eddcb530bb27bdb6c8f93e79975d5ee0bd6325fb448c81288e9ad0f",
+   "bytes": 313891,
    "lines": null,
-   "modified": "2026-11-29T02:42:19Z"
+   "modified": "2026-11-29T13:04:35Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p06.json",
-   "sha256": "44eab82a4a3e21279b73f93c0ea53a47f95e7285978181f12cb32b9a82d556a9",
-   "bytes": 285955,
+   "sha256": "16b46c9e932f37947fb9fa2b98f3d8ee16df9fd808e272a824a1619280cc0554",
+   "bytes": 312037,
    "lines": null,
-   "modified": "2026-11-29T02:44:13Z"
+   "modified": "2026-11-29T09:35:15Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p07.json",
-   "sha256": "7fc783d6bba06264b166403982785d4acb9a16c33395c9544b45496445a04259",
-   "bytes": 280130,
+   "sha256": "2bb9223c0956e24a763e85352a7e24ac082176bf86b9bf3419c5b79e678444fd",
+   "bytes": 306861,
    "lines": null,
-   "modified": "2026-11-29T03:27:36Z"
+   "modified": "2026-11-29T09:40:33Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p08.json",
-   "sha256": "a94aaaf98361e7d4bde6f890339690cace5f35268e970b6bc80967a6e1b83542",
-   "bytes": 282630,
+   "sha256": "97812d630be7f0bc7db896b2492fd4387a284d39a4e86ed00aac2f1c034e7ef2",
+   "bytes": 303894,
    "lines": null,
-   "modified": "2026-11-29T02:25:21Z"
+   "modified": "2026-11-29T09:57:22Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p09.json",
-   "sha256": "a8766f5354c69d25767f422dd016c6d39b9e3de32e9517cf58f8eca64da025af",
-   "bytes": 310160,
+   "sha256": "6e856fda44d7811f63cb133ab3572fe44bc84b0e599e4ae6c07c207db959c190",
+   "bytes": 335682,
    "lines": null,
-   "modified": "2026-11-29T02:50:54Z"
+   "modified": "2026-11-29T09:35:55Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p10.json",
-   "sha256": "b2e8630e373fa259795d8478b74004efae1e33273ee747977e59f821e54fe662",
-   "bytes": 297511,
+   "sha256": "f6b463c027e727d8a1a344ce37cacdd91430228425ea55687e07890383fc29ae",
+   "bytes": 323312,
    "lines": null,
-   "modified": "2026-11-29T02:52:44Z"
+   "modified": "2026-11-29T09:30:33Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p11.json",
-   "sha256": "77320cc219080e24f79f3b20e7a118adad4666237fd9eeaa2d87de1bd4644f02",
-   "bytes": 295436,
+   "sha256": "9269baa41f78de602617c845a619ecb44d88d523354eb2fd0e5a5124db8bc953",
+   "bytes": 328508,
    "lines": null,
-   "modified": "2026-11-29T03:07:55Z"
+   "modified": "2026-11-29T09:43:40Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p12.json",
-   "sha256": "5bbbaeb5b5f4547df7c98a24aa38aed4c43cdee15d8761e4408ee0b572a1401a",
-   "bytes": 313796,
+   "sha256": "f8b51279779b3ccad07992bb82226927757a19cd8549930db3ee653f457f4f92",
+   "bytes": 342783,
    "lines": null,
-   "modified": "2026-11-29T02:52:15Z"
+   "modified": "2026-11-29T09:40:06Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p13.json",
-   "sha256": "ce7bbebbe479b8e4cb2e8cbada5a7b95ac06303273079ac07e640798b69af8d9",
-   "bytes": 293176,
+   "sha256": "726fcf33d4f854099c2718f75108ce8609f3b3756e12501fe92719358c34ffdf",
+   "bytes": 326467,
    "lines": null,
-   "modified": "2026-11-29T03:11:35Z"
+   "modified": "2026-11-29T13:04:35Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p14.json",
-   "sha256": "ede73be9fefb4dc292fa47cba9d0dbecec3c72f1b7ac13f4017c2034d0411162",
-   "bytes": 300378,
+   "sha256": "242933a154bcf102d5ca604ae5c5c6ffc164126cc5ecb69a676b8cbd209515d0",
+   "bytes": 327451,
    "lines": null,
-   "modified": "2026-11-29T02:42:06Z"
+   "modified": "2026-11-29T09:30:51Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p15.json",
-   "sha256": "ee3d087dac164e4a8770e6734e3439caef41139fd7fbb5fdaaf9da0a7b817c40",
-   "bytes": 293411,
+   "sha256": "073971abb82799ec6e2caf7118db54c5896bfd6f66e82200296a79e643ff8789",
+   "bytes": 316427,
    "lines": null,
-   "modified": "2026-11-29T02:25:39Z"
+   "modified": "2026-11-29T09:30:33Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p16.json",
-   "sha256": "326a3aaf0695a80d7a4c66391e5a0dc4ef6ace4329dadabae04fc937a8b24024",
-   "bytes": 295845,
+   "sha256": "c94b12ce610e59f74560791250bce199f03eb6f8a6b4950771609be216c30a97",
+   "bytes": 324578,
    "lines": null,
-   "modified": "2026-11-29T02:59:07Z"
+   "modified": "2026-11-29T09:45:56Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p17.json",
-   "sha256": "af42220d24968e1ad11282c1491f2b43f3a392abf164ff7515f82f416f91cae4",
-   "bytes": 292532,
+   "sha256": "f8d6b28031cd128a42b506f5879c4e4c80382bea8abee07708acc28ed4fa6056",
+   "bytes": 330111,
    "lines": null,
-   "modified": "2026-11-29T02:48:02Z"
+   "modified": "2026-11-29T09:47:17Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p18.json",
-   "sha256": "26e4103a210ac05c4a8f5dd166b8adc7bb96a6217c67de11b18a1ac41f10e54e",
-   "bytes": 317009,
+   "sha256": "001c7a09ef5490cb8e45e996d3b509e26e82557e0cd6f8cf85cdeb7c44fd6a4b",
+   "bytes": 346182,
    "lines": null,
-   "modified": "2026-11-29T03:13:17Z"
+   "modified": "2026-11-29T09:41:27Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p19.json",
-   "sha256": "131ae450f21ff8877eec9cb54992396695e6cb2962aefd5b6c514592b28fb8f3",
-   "bytes": 306867,
+   "sha256": "673efcc31113f6bd44da8fe98e04a6483de504e11da00b6733c47966b7663455",
+   "bytes": 343729,
    "lines": null,
-   "modified": "2026-11-29T03:05:40Z"
+   "modified": "2026-11-29T09:35:29Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p20.json",
-   "sha256": "34a896c89209877b87e679e52b1e06a36823ef2661b611d82ae3dd7d0b95d0d8",
-   "bytes": 276909,
+   "sha256": "9c5c9162dbf91d487919f11dc17e166564b30b3a94774024754a168b97002a1e",
+   "bytes": 307783,
    "lines": null,
-   "modified": "2026-11-29T02:40:13Z"
+   "modified": "2026-11-29T09:40:13Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p21.json",
-   "sha256": "cf819a203fa4d7815d0f076da416813fb54377fb41696646dc1a846dfa692027",
-   "bytes": 290102,
+   "sha256": "6118c985bc0e318f1086f9d6be6e488aa2e1d5910c18d012b0b3fb7292affbb8",
+   "bytes": 316709,
    "lines": null,
-   "modified": "2026-11-29T02:31:04Z"
+   "modified": "2026-11-29T09:35:54Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p22.json",
-   "sha256": "fb83b1a76a2dd3ec439c3796ecda6777b22cb83a9cd0fa6247285105b6e76603",
-   "bytes": 291929,
+   "sha256": "67a77f5dfe08cc7ad90c9bb9d2b7ed7ac7a870576d2ff400e14d9b233002475a",
+   "bytes": 321716,
    "lines": null,
-   "modified": "2026-11-29T03:13:33Z"
+   "modified": "2026-11-29T09:30:58Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p23.json",
-   "sha256": "72145b44a96d48d87fcd1324f33f7c05e038e39ef76a4078ece01b02901864b2",
-   "bytes": 277322,
+   "sha256": "21fe4dbc22fb86d97a733e84f128ff979e24ef344d3aa662b772089960710e55",
+   "bytes": 310662,
    "lines": null,
-   "modified": "2026-11-29T02:55:12Z"
+   "modified": "2026-11-29T13:04:37Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p24.json",
-   "sha256": "3590d3670fbce69820ad4f9aaa8c9fe009cae01d3150768d05bffc091645a8f1",
-   "bytes": 299877,
+   "sha256": "c4c0c363b4e2b38d7d96f70c2f7e959e57a6c6fa7889776cb36a638c2871108f",
+   "bytes": 324025,
    "lines": null,
-   "modified": "2026-11-29T02:31:26Z"
+   "modified": "2026-11-29T09:30:32Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p25.json",
-   "sha256": "073c034ad19f7f7190aebe0aa09661e85bbdc1a1934a4e6608154300943f2a6e",
-   "bytes": 301350,
+   "sha256": "36f9d779f9ae79e0d356c75009a7ee3065bec737a90baea3ed4f020654a8216c",
+   "bytes": 327364,
    "lines": null,
-   "modified": "2026-11-29T03:05:51Z"
+   "modified": "2026-11-29T09:36:02Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p26.json",
-   "sha256": "8f05f88800bc5787a7ca084c8f502d0b90f72df93563f0bdff24a7427c6c0952",
-   "bytes": 289655,
+   "sha256": "2afa0626003216a2495eb11ef8e28338c06f457b27e965b93262b7bec1abb64f",
+   "bytes": 310002,
    "lines": null,
-   "modified": "2026-11-29T02:45:10Z"
+   "modified": "2026-11-29T09:31:20Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p27.json",
-   "sha256": "ede4d397a42e118fa4e37798012dd25cdc48fe3edb34c3e6495c5e3bd93e5792",
-   "bytes": 318369,
+   "sha256": "1df41b16ba598f70867166bb6f37c2f8ca54ad1d45c4daeddf1c63bb3fa61cb9",
+   "bytes": 347527,
    "lines": null,
-   "modified": "2026-11-29T03:09:10Z"
+   "modified": "2026-11-29T13:04:37Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p28.json",
-   "sha256": "05714ac7ee4fdd0796ff530985c60dda2bc86e730fe937ff5aa6972115442468",
-   "bytes": 278145,
+   "sha256": "7b0a4a448fced10f4a5a4f81d14d464fa36d8770c55bfe0eed136a99f238985b",
+   "bytes": 300348,
    "lines": null,
-   "modified": "2026-11-29T03:13:29Z"
+   "modified": "2026-11-29T13:04:38Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p29.json",
-   "sha256": "7fdb2b784de0dea0db3ff1b2659dc32d3d8dbc8cb7519c08b7cf9b047358d956",
-   "bytes": 292493,
+   "sha256": "601fcca8d687b8d0032fa75c1e98c521c6894e49b23560c9b560706d7ed9c36d",
+   "bytes": 320072,
    "lines": null,
-   "modified": "2026-11-29T02:50:20Z"
+   "modified": "2026-11-29T10:03:18Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p30.json",
-   "sha256": "591882d77e8f9d76c64992475319e7dac7307b0ed5ab284d095d690f6c411221",
-   "bytes": 324678,
+   "sha256": "7f59ad53ebb8ad3afabd3b05fb5fdac45e22819e947fe0cfa0a2edcca3436d30",
+   "bytes": 353893,
    "lines": null,
-   "modified": "2026-11-29T03:18:26Z"
+   "modified": "2026-11-29T09:54:05Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p31.json",
-   "sha256": "49892e88b97a7a3b11ff5ab6e0c6b68e6cec9b3d4f75eea22c3b7480f042f3b6",
-   "bytes": 290693,
+   "sha256": "e3b66e43104748d563aa66f4dd568e7878560296243e2fcc7f023a6abc5caf57",
+   "bytes": 316791,
    "lines": null,
-   "modified": "2026-11-29T03:12:01Z"
+   "modified": "2026-11-29T13:04:38Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p32.json",
-   "sha256": "80f9a58ccdde56370c167fd37a7eac3015435daa2f02a3fa116b21a6432aff65",
-   "bytes": 293628,
+   "sha256": "22cb44754327541510cb8ad90e394b66d1570503764086827226585dc0e93b79",
+   "bytes": 319231,
    "lines": null,
-   "modified": "2026-11-29T02:45:00Z"
+   "modified": "2026-11-29T09:43:27Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p33.json",
-   "sha256": "a5f56a35796bc8f461f0698b3b2572e27ac57d9c4e04dff1e9cf6331a749acaa",
-   "bytes": 303801,
+   "sha256": "a2922db0a719ac5125cebe8618bf0d23aabf83efc7d539f6b56231fd5a32e60b",
+   "bytes": 328761,
    "lines": null,
-   "modified": "2026-11-29T02:53:47Z"
+   "modified": "2026-11-29T09:41:55Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p34.json",
-   "sha256": "261c57ed20b9d1b77d9c3d28b41214677042827a9894c3d9bb1f7075e5112aa1",
-   "bytes": 314490,
+   "sha256": "0de87c5033f2c3c8de647708a58d884e770b4f5b2d40d4afa9f847211a764b9c",
+   "bytes": 342513,
    "lines": null,
-   "modified": "2026-11-29T03:09:49Z"
+   "modified": "2026-11-29T09:57:40Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p35.json",
-   "sha256": "ee7e0c989c4fa1667b35b285992ee7daf13cd40dda22aab6eb4002882118b595",
-   "bytes": 293930,
+   "sha256": "47ad91dc6ae03e4ca9524d6d0db5ce0b35caaf20c41b47d5ce8ca88b475cdef6",
+   "bytes": 324651,
    "lines": null,
-   "modified": "2026-11-29T03:01:37Z"
+   "modified": "2026-11-29T10:03:40Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p36.json",
-   "sha256": "f7f56f995fb0b203515d68ec370f8ace7a93ef6cd4f44fea337b9c4b74870705",
-   "bytes": 299256,
+   "sha256": "6451421e4da0ddc16be32f678300f7eb470feef108d47d2f116dc91140ac2fc4",
+   "bytes": 335910,
    "lines": null,
-   "modified": "2026-11-29T03:12:28Z"
+   "modified": "2026-11-29T13:04:38Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p37.json",
-   "sha256": "8d2ee691f1f4f020835ad46079b5d122ae0f936e11ab9c1a388cdb1cd9c23138",
-   "bytes": 312306,
+   "sha256": "aa901d828fb3399335f91fa6bb62e6bc2fecbbd41ee055f24f7c44cfc9494d5a",
+   "bytes": 338026,
    "lines": null,
-   "modified": "2026-11-29T03:03:49Z"
+   "modified": "2026-11-29T09:38:30Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p38.json",
-   "sha256": "0af14914b2f02f62ff4dcb57f7e6cf424d1cc003bdd874388295f304453f79d4",
-   "bytes": 287909,
+   "sha256": "46de37162506a9e3f9fea349abdce19e061eeddd1f34dfd5ceb8bb1c73853ea7",
+   "bytes": 310966,
    "lines": null,
-   "modified": "2026-11-29T03:12:00Z"
+   "modified": "2026-11-29T09:37:13Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p39.json",
-   "sha256": "7770097f6dd34e434db425e50cb017bcd52594902a0aa2186a2931789b354077",
-   "bytes": 299683,
+   "sha256": "293e82996c428e4102217f522953279790319ca13333bdd09d922d716255f479",
+   "bytes": 324190,
    "lines": null,
-   "modified": "2026-11-29T03:14:57Z"
+   "modified": "2026-11-29T09:47:40Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p40.json",
-   "sha256": "ea3ffa12bdb7536f82651ca7494d825d8ae2db5a96bc28abd792d804b0b407c2",
-   "bytes": 287812,
+   "sha256": "2265f8152f9fb8bfba7100ae142ba7293c18293c6324b53efee820cb0fcd659f",
+   "bytes": 313994,
    "lines": null,
-   "modified": "2026-11-29T03:05:16Z"
+   "modified": "2026-11-29T09:38:45Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p41.json",
-   "sha256": "b422b2d9e5988e17f0095a6e2d82f461d1bfe7403dbeb5d5bb96aaca11c548b7",
-   "bytes": 312695,
+   "sha256": "15f8b2a702ab81fd6c499e0680e386ae9d69f56f9e9dad908757b94152d2a887",
+   "bytes": 345314,
    "lines": null,
-   "modified": "2026-11-29T03:10:55Z"
+   "modified": "2026-11-29T13:08:12Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p42.json",
-   "sha256": "51c63dd0ad2dade0bdecc4708f31f1f23c8935f57eadbe12c8ceac20999b048c",
-   "bytes": 308699,
+   "sha256": "355b4193554d5caff87fdffd0cc4e1756d1c528b8e87ef26965cc9b2a0fa2d52",
+   "bytes": 349893,
    "lines": null,
-   "modified": "2026-11-29T03:06:07Z"
+   "modified": "2026-11-29T11:45:36Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p43.json",
-   "sha256": "dd3f52ed99a78ecc532b6567105931284b982c409000c3db53bac6993acb59b8",
-   "bytes": 301649,
+   "sha256": "a6527a0489ab3ea475e2623fc2103a3077f3b22ac0711b28907ddff293f3e125",
+   "bytes": 326896,
    "lines": null,
-   "modified": "2026-11-29T02:45:27Z"
+   "modified": "2026-11-29T09:41:50Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p44.json",
-   "sha256": "633f083ab931756f3339cc9a7b312d3958c7e808ce8d596b6e18fab944484154",
-   "bytes": 301349,
+   "sha256": "b1c08b4dc136d6dfe1bc4c52247b289dca873b5c73dea0e7baaf00d64495b886",
+   "bytes": 325898,
    "lines": null,
-   "modified": "2026-11-29T02:55:23Z"
+   "modified": "2026-11-29T11:47:16Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p45.json",
-   "sha256": "ec5994c966b8c5176cec8e1c99ec5b234be40bcb1e2a169392659d8377aba4ac",
-   "bytes": 279647,
+   "sha256": "43a86b4a889d9ed628098caed263645a9d69b51919131a1fda466a75c1ebe961",
+   "bytes": 304114,
    "lines": null,
-   "modified": "2026-11-29T03:05:59Z"
+   "modified": "2026-11-29T09:52:12Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p46.json",
-   "sha256": "31651f58645b2c480543c2e2c0c7457d3edd2adfa6353912997870fb03db735e",
-   "bytes": 293683,
+   "sha256": "3fed4939c4c54748fcbc685db3876e561fd307466fb62627cdc6e744f5b0be30",
+   "bytes": 318118,
    "lines": null,
-   "modified": "2026-11-29T02:45:07Z"
+   "modified": "2026-11-29T09:58:16Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p47.json",
-   "sha256": "27f2623fd312e8143ef453086d1def09ca5b6a36cf553a92b450967a455095d9",
-   "bytes": 298116,
+   "sha256": "960c1449720161ed5712ca47f8e3ed9d73e57611b161a13441e62283c6e4ad66",
+   "bytes": 321988,
    "lines": null,
-   "modified": "2026-11-29T02:51:26Z"
+   "modified": "2026-11-29T09:43:04Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p48.json",
-   "sha256": "7f51eda7f63e00b0bcb96b83717f63b5dd7725b9b686597fd30fc3e4dde5b63c",
-   "bytes": 282318,
+   "sha256": "c9213d31bc921e081f7a33d4066309a82beb1ed4a0ae2bede76dfed9e9476f56",
+   "bytes": 325482,
    "lines": null,
-   "modified": "2026-11-29T03:10:23Z"
+   "modified": "2026-11-29T13:04:39Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p49.json",
-   "sha256": "56b60b95084255f6658b197fe8f2661725c5fc63ab8782c9c226b81d49f0bc1a",
-   "bytes": 291203,
+   "sha256": "6d86ac31ef91903ffa89dc7aef093996b29e82006ceb90fbcf4dfcd178c6789a",
+   "bytes": 323257,
    "lines": null,
-   "modified": "2026-11-29T03:06:07Z"
+   "modified": "2026-11-29T12:55:16Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p50.json",
-   "sha256": "dc0cf251131501d413fec3dd45b1430e4f97988cdd2204a0638f5702cb6c72f6",
-   "bytes": 315787,
+   "sha256": "8dbdd9097ffac17e8f91f1351129afc624142799a99d5ce0fc2647421e540ca4",
+   "bytes": 350461,
    "lines": null,
-   "modified": "2026-11-29T03:14:35Z"
+   "modified": "2026-11-29T10:17:46Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p51.json",
-   "sha256": "61df899e8d65abde14bb8d1210c78a0ba9b8546065fe0b6f74c82d8e7c3dd010",
-   "bytes": 305489,
+   "sha256": "bb1745481a8694cea7be2cea16c1e105b6146820875e612a920bd99a697411b7",
+   "bytes": 334132,
    "lines": null,
-   "modified": "2026-11-29T03:01:34Z"
+   "modified": "2026-11-29T09:45:52Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p52.json",
-   "sha256": "9a39ce6699a49cc49cfd8b59de6d315270b4574142d1adfdba38164363d252a8",
-   "bytes": 277927,
+   "sha256": "f61d97e9e1bed1d08e6eb91d55789e4bb195d7ce7458b362e3db91426773c1ac",
+   "bytes": 309620,
    "lines": null,
-   "modified": "2026-11-29T02:50:24Z"
+   "modified": "2026-11-29T13:04:39Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p53.json",
-   "sha256": "d32721c6e4b3effa3aa18fe4129e356f7e231c4811e350f2d4f6c653ceb0b28b",
-   "bytes": 292593,
+   "sha256": "269bd66c71d48243d8589365d794455e4c1bb2829d51f98de5f989dc4d9a2689",
+   "bytes": 318345,
    "lines": null,
-   "modified": "2026-11-29T02:50:24Z"
+   "modified": "2026-11-29T10:03:25Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p54.json",
-   "sha256": "08acb3d07a8764a3882ceb76b30242adf0f7e141b6ca15589d543b171b3b55de",
-   "bytes": 264572,
+   "sha256": "f8cb3cb4841712c2de368f7957e7e262928ace4c8ee2f5f97f246484e9802709",
+   "bytes": 292871,
    "lines": null,
-   "modified": "2026-11-29T02:50:49Z"
+   "modified": "2026-11-29T09:53:29Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p55.json",
-   "sha256": "af422e346c11c3393272f9c406e76abd3623921030044d560fb1e11307e07f2f",
-   "bytes": 300899,
+   "sha256": "03baf806c1510dc49621af430f21fc654ae61a3d2c48751a0e99964c81acd735",
+   "bytes": 327111,
    "lines": null,
-   "modified": "2026-11-29T03:06:27Z"
+   "modified": "2026-11-29T09:48:59Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p56.json",
-   "sha256": "0a2f0ef2b86112b8d49fa0c280d16a1de18750ca35f3e14a9ae70334d05f5905",
-   "bytes": 315069,
+   "sha256": "f2c59bb2c66074101182ef3687762a1e78d6d8bf3c43a545fa2b68ddb23ab37d",
+   "bytes": 342047,
    "lines": null,
-   "modified": "2026-11-29T02:51:17Z"
+   "modified": "2026-11-29T11:57:14Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p57.json",
-   "sha256": "da359bcdc4bb48bb86b0f4e139c0196e8120aa94ad1f7f7d00a2a3bc9dee1e6e",
-   "bytes": 293894,
+   "sha256": "9e470bd578aeff8464e092b3acc90a22cc0bd3286716bd36bd65ab20f17e4a04",
+   "bytes": 321210,
    "lines": null,
-   "modified": "2026-11-29T02:44:51Z"
+   "modified": "2026-11-29T10:06:32Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p58.json",
-   "sha256": "c97deb58d73dc525c6d9151701ad90e5e1a3b664061a550cea7274fbaccd9f06",
-   "bytes": 282538,
+   "sha256": "ac6d355a85cb73c985dc76d87a19be7299e021531ad78eec1a03f579cab63445",
+   "bytes": 316572,
    "lines": null,
-   "modified": "2026-11-29T02:56:05Z"
+   "modified": "2026-11-29T13:04:39Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p59.json",
-   "sha256": "10bdd4be9994a920367c6e709a4696a6ba658d895e3f4380d53bb1b574b36db0",
-   "bytes": 290690,
+   "sha256": "258321cc05afdb4983071f925371d74478729aa5e1d252012fb3869eabc64784",
+   "bytes": 317601,
    "lines": null,
-   "modified": "2026-11-29T02:44:43Z"
+   "modified": "2026-11-29T10:00:12Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p60.json",
-   "sha256": "2b46aa774fd3d989c8fb7e8b85a335be3e431f661220b4e3817df90c5de658b0",
-   "bytes": 283082,
+   "sha256": "38931251b318bfb6f941673ef39dbde7abc89bba9f22b8ee6f7ab4eaaf976580",
+   "bytes": 308711,
    "lines": null,
-   "modified": "2026-11-29T02:45:15Z"
+   "modified": "2026-11-29T10:12:21Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p61.json",
-   "sha256": "80fdc86cea8436e4a29ff1f9be6867a4e3f265ff955bc5a5a790e79ff4ff4812",
-   "bytes": 290381,
+   "sha256": "9ca9983b8d38f7313fd0ea4c0f80d1ef798da12c9348ed78d1beb89a7b029ff6",
+   "bytes": 323101,
    "lines": null,
-   "modified": "2026-11-29T02:45:20Z"
+   "modified": "2026-11-29T13:07:55Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p62.json",
-   "sha256": "c4a95419b12f5736de53b7e45a2f0cedd95027fba679dc47b81910071cfa7ddb",
-   "bytes": 318983,
+   "sha256": "584235af94924dcf93505aa58f37ccec42eb8b437e8ce8515bd6353f0c0aa145",
+   "bytes": 344978,
    "lines": null,
-   "modified": "2026-11-29T03:11:22Z"
+   "modified": "2026-11-29T10:56:40Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p63.json",
-   "sha256": "eac8a41c99dda7b1c7da58ef7eb917ecbc0733d933e24a30ae635294c2037dce",
-   "bytes": 287295,
+   "sha256": "ed6d9dab4c6753cbdff24a6dca8070973148692423a5b291dfbf5b07e6bd0606",
+   "bytes": 310016,
    "lines": null,
-   "modified": "2026-11-29T02:57:57Z"
+   "modified": "2026-11-29T10:26:03Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p64.json",
-   "sha256": "4f9ce3605b37fdabb593c026790a2f12aaca4b7bbc53182573e47041479f35a8",
-   "bytes": 282394,
+   "sha256": "2e35774cd09fb5b4f5ba04624519a39e4f1f6b91e5233fa0f730c9466cde00a3",
+   "bytes": 306020,
    "lines": null,
-   "modified": "2026-11-29T02:50:19Z"
+   "modified": "2026-11-29T13:04:39Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p65.json",
-   "sha256": "c42fb5508d2dbd5dcd2229e14fcc490d2a84bfea21881f2ad626812871cc866a",
-   "bytes": 295419,
+   "sha256": "388345edaa3ef52cf7e78f46fcc6a246d7cea0c8e1e230134434e60338833aad",
+   "bytes": 321665,
    "lines": null,
-   "modified": "2026-11-29T03:08:19Z"
+   "modified": "2026-11-29T12:33:59Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p66.json",
-   "sha256": "aae6901010d5b70bdbf29f9f503a20dea69eaab494205b50747c8b213639db35",
-   "bytes": 314641,
+   "sha256": "5b8d1b0c1c39eeb4e9a7badffc9cc1a347d29bef19090bc5c58572a9965fa76a",
+   "bytes": 339779,
    "lines": null,
-   "modified": "2026-11-29T03:09:21Z"
+   "modified": "2026-11-29T12:55:15Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p67.json",
-   "sha256": "c5f03181a8b02d41637457497241f2c55667faa8cfb84ab7c40f9662cf48b5c7",
-   "bytes": 288407,
+   "sha256": "0f015f04563710e64db2ac320fcc2344b6c85404d707b0431415bc7355e1cfca",
+   "bytes": 311545,
    "lines": null,
-   "modified": "2026-11-29T02:49:30Z"
+   "modified": "2026-11-29T10:27:55Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p68.json",
-   "sha256": "d67d8e5ed5ae96d2fd57851994898ce95599080297958ffde281bc833b3c2a74",
-   "bytes": 295177,
+   "sha256": "433dcea7f953fe25a788dd1d427cfff846048642141ed2cb97f54e7926a0c5b9",
+   "bytes": 320715,
    "lines": null,
-   "modified": "2026-11-29T02:50:41Z"
+   "modified": "2026-11-29T10:23:36Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p69.json",
-   "sha256": "c73dcf72355df32d11a990619292757878f7cdafa06c5defc898b05cba998abb",
-   "bytes": 287932,
+   "sha256": "2b89118eee8ec05325f438a28faaf3ec25d167bad07b63acf5abe5880a707f1d",
+   "bytes": 324877,
    "lines": null,
-   "modified": "2026-11-29T03:10:07Z"
+   "modified": "2026-11-29T12:55:15Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p70.json",
-   "sha256": "93771cf5851ee238bd3552b3cfba0840c6e9f073e1c192091ef2076548372520",
-   "bytes": 297963,
+   "sha256": "d495d5c048c75abb2c4f8819d6f643ecd8f633cb59d86b66d1548d2ad9b8fb33",
+   "bytes": 319487,
    "lines": null,
-   "modified": "2026-11-29T02:44:35Z"
+   "modified": "2026-11-29T10:17:22Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p71.json",
-   "sha256": "fee7f14c5ffe0e2bda93a1189c770b59bffd992a8117803b54ba27878d136341",
-   "bytes": 297769,
+   "sha256": "3079479d9874a9557c11a7a5bf5d020a4f81fd2c3173ca1c4b49bd74872b246a",
+   "bytes": 319835,
    "lines": null,
-   "modified": "2026-11-29T02:44:34Z"
+   "modified": "2026-11-29T10:11:51Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p72.json",
-   "sha256": "e03cde217fb317f53c1edcf2bd03b28b94f1c98874f8e5a1a3a1c1f80a6b85ed",
-   "bytes": 293876,
+   "sha256": "5acfdf5ce27bad84895ef888f7704f01391252ece7948d56fc5c866867f25f2a",
+   "bytes": 327822,
    "lines": null,
-   "modified": "2026-11-29T02:51:22Z"
+   "modified": "2026-11-29T12:35:23Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p73.json",
-   "sha256": "ccc1f685c9654cc465b0e87eea9eae7845299aa0ba6eaee1894492005a47bb53",
-   "bytes": 269584,
+   "sha256": "efcc0cc97e786f9eba768ef57e11dfbd71773c8405df901492b83b794284676d",
+   "bytes": 291820,
    "lines": null,
-   "modified": "2026-11-29T02:50:39Z"
+   "modified": "2026-11-29T12:55:16Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p74.json",
-   "sha256": "552080651fbff79a7103b6ad1dd51afd8b78ef102d9671ee9502715ecc0d23da",
-   "bytes": 307918,
+   "sha256": "c62b83b76a3f2cceafc27ed701ebd923049e23408dfe33461870592aca8a8f88",
+   "bytes": 343557,
    "lines": null,
-   "modified": "2026-11-29T02:56:40Z"
+   "modified": "2026-11-29T12:59:44Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p75.json",
-   "sha256": "ddd1d2e41b76d8be8e85647de02ede8447bf915c29567eea4302ab895feebcd1",
-   "bytes": 289195,
+   "sha256": "5659ec9e2edf6aec09d6aaacf160b42d24b75e5f3a2e50f2a813abf25b11fdab",
+   "bytes": 312946,
    "lines": null,
-   "modified": "2026-11-29T03:05:14Z"
+   "modified": "2026-11-29T10:19:05Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p76.json",
-   "sha256": "a313a0feb4e11ecc15a67ba9a2254ef497d01233ec7794be0a47d06b9b178421",
-   "bytes": 281353,
+   "sha256": "bb82ddbd9f7a38601badf01879cc75811737d23dbb70896a3b5b1be5ded9bae0",
+   "bytes": 316847,
    "lines": null,
-   "modified": "2026-11-29T03:17:38Z"
+   "modified": "2026-11-29T12:55:18Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p77.json",
-   "sha256": "96f46a51ce0e54e3eb2b1be10c3a4baab896d0d64ac860bc927e0a42862b8d40",
-   "bytes": 287590,
+   "sha256": "c34fe4721ed1b1c0452e2a8eee1da06b2072b44fcdccaff7c72173320bdabb2b",
+   "bytes": 312794,
    "lines": null,
-   "modified": "2026-11-29T03:17:50Z"
+   "modified": "2026-11-29T10:30:04Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p78.json",
-   "sha256": "dd0a67e5783baaf8d51eb44538326cf75bde828d42b2123d0b184e394110e0e7",
-   "bytes": 295713,
+   "sha256": "7e37fc52728ee107cd66b37dab1b4fc07b50fe19277674926d1394a8b4610541",
+   "bytes": 319556,
    "lines": null,
-   "modified": "2026-11-29T02:45:32Z"
+   "modified": "2026-11-29T10:26:03Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p79.json",
-   "sha256": "329743402af20a34d62650baceef96f6f882934c075a6730151d983b05c246ea",
-   "bytes": 271106,
+   "sha256": "349151f29859ec3a1c2c9c43dbbc6243cf2e8c58213f489e5380cb6e448fad4a",
+   "bytes": 291942,
    "lines": null,
-   "modified": "2026-11-29T02:44:19Z"
+   "modified": "2026-11-29T10:22:32Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p80.json",
-   "sha256": "f6e40536d58eb1b228447ca1d7be5e6a395fe994bb62595d2380ca768f3c8d7c",
-   "bytes": 300332,
+   "sha256": "5dee1f4a317c1cf5fc1fbe696522e8572cc88dc0da23af05be7701ffda1f2cc3",
+   "bytes": 327140,
    "lines": null,
-   "modified": "2026-11-29T02:45:38Z"
+   "modified": "2026-11-29T10:28:51Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p81.json",
-   "sha256": "d51c1b8850d513b83e490faa338d1bb2d01a453d5d02b4dac0509a76239e0728",
-   "bytes": 283920,
+   "sha256": "960e607d680b0c612ca8e60801ac24e8727b0d4625970d1d669e8097f2f8955f",
+   "bytes": 308461,
    "lines": null,
-   "modified": "2026-11-29T02:45:12Z"
+   "modified": "2026-11-29T10:40:41Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p82.json",
-   "sha256": "bd5872c933668f40d4b0b517b71024b791659b1fe7d8c9509b1ee3ceb3fbfe99",
-   "bytes": 293924,
+   "sha256": "23ffb37481e4693ea9656d3283556c04d7196c2f8f12a464d5f79a851d5107d8",
+   "bytes": 318128,
    "lines": null,
-   "modified": "2026-11-29T03:05:28Z"
+   "modified": "2026-11-29T10:24:52Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p83.json",
-   "sha256": "ae30451ff4dcb9aff21f71118ab22393e1806d129012746478c5d749eb10cdc6",
-   "bytes": 304287,
+   "sha256": "b91519dfb3b71ac39a71565af7b75368af2d587812c2cb68b3c23d2621dc67fa",
+   "bytes": 327610,
    "lines": null,
-   "modified": "2026-11-29T02:48:13Z"
+   "modified": "2026-11-29T10:28:11Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p84.json",
-   "sha256": "707e46033df55eea51e0589c81969c229d27bb5cc2abc8e926bf6d21bf82bdcd",
-   "bytes": 314861,
+   "sha256": "ca080f10d186d984c6704d77687565320e5b1a4fb531cb8cefbec384bad1c8e0",
+   "bytes": 339598,
    "lines": null,
-   "modified": "2026-11-29T02:57:48Z"
+   "modified": "2026-11-29T10:30:36Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p85.json",
-   "sha256": "85dc5e3552480e671ab75515b8548d1240720b9857ed9f9335711574ee59f394",
-   "bytes": 286828,
+   "sha256": "7f9e5b9f3be5a5dede128a4c03d19b9a932dbe7f552c94d147522d9faa70bf33",
+   "bytes": 309896,
    "lines": null,
-   "modified": "2026-11-29T03:02:55Z"
+   "modified": "2026-11-29T10:28:33Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p86.json",
-   "sha256": "48bbde9e0dd0b45345ab3c945ae12f4914b8e39316f03b4321978d789b419ed5",
-   "bytes": 314784,
+   "sha256": "003674bc0d763ed3aa5e97f62e89085ea1982b79864102957dce95a0915e0164",
+   "bytes": 344517,
    "lines": null,
-   "modified": "2026-11-29T03:09:43Z"
+   "modified": "2026-11-29T10:39:54Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p87.json",
-   "sha256": "b6ff8ba4ffc955ab9b906e7aeecee8ef3ec43bc026da17bc79ee8d1fb959aa48",
-   "bytes": 308256,
+   "sha256": "ddc3f351558c25416adc9f42f8d9ae54cda9af38a358960c78c8c84337b6dce2",
+   "bytes": 331987,
    "lines": null,
-   "modified": "2026-11-29T02:49:03Z"
+   "modified": "2026-11-29T10:29:54Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p88.json",
-   "sha256": "49a24879b211753fd9d5851655313061b8f3e062be397998ecf198e113d76c84",
-   "bytes": 282228,
+   "sha256": "c4daa640b70796f8bcc1469857c86ebaaf638ac65e338de3f6f4ea6561e1ac54",
+   "bytes": 306823,
    "lines": null,
-   "modified": "2026-11-29T02:44:56Z"
+   "modified": "2026-11-29T10:55:55Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p89.json",
-   "sha256": "2db34c58a190fc75cfaf4c2374f179890deeb461aa30e2261d10c713f2e97297",
-   "bytes": 283476,
+   "sha256": "373a72530ff0cc770ecc621642fbe13323d1ccf4a516cbd13e182f8de01bd74f",
+   "bytes": 307146,
    "lines": null,
-   "modified": "2026-11-29T02:44:36Z"
+   "modified": "2026-11-29T12:55:45Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p90.json",
-   "sha256": "91ebbe3cf3fde3eaeb311b947ffe17ad0a6cd8a8c8c6d4078950be867f5ebc85",
-   "bytes": 307067,
+   "sha256": "af2712b91889f97477fc6b6578ecda487550e48c8291cd480296428b7f22ec00",
+   "bytes": 339565,
    "lines": null,
-   "modified": "2026-11-29T03:00:51Z"
+   "modified": "2026-11-29T12:20:22Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p91.json",
-   "sha256": "e697369e551af600af415ed371a21f5995d8f99189fde70ac376af291c2e4afe",
-   "bytes": 318294,
+   "sha256": "88f43eb8ed5871eb6fb0ede161545aacae8400f0549fb4263560a4aadaa5f2c6",
+   "bytes": 346192,
    "lines": null,
-   "modified": "2026-11-29T03:16:44Z"
+   "modified": "2026-11-29T12:19:24Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p92.json",
-   "sha256": "0c8bf16fcdcef2eeaa8690b39b3c55205ec048b90d28c6f5fac63bb838d12979",
-   "bytes": 279381,
+   "sha256": "370b05619aefcb91459253da0e22fc19e6c44d8d808ef9bedfd5b25650ee8fdc",
+   "bytes": 304221,
    "lines": null,
-   "modified": "2026-11-29T02:45:26Z"
+   "modified": "2026-11-29T10:30:46Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p93.json",
-   "sha256": "103576385cf56928abf93779fe48d26c930c85b1ee9d8af0c74f6b662065f850",
-   "bytes": 291649,
+   "sha256": "defcd74b0557d71d4413587701692ccd35afb59bfbc985045c1cbda5536e9bdc",
+   "bytes": 317568,
    "lines": null,
-   "modified": "2026-11-29T03:06:45Z"
+   "modified": "2026-11-29T10:45:57Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p94.json",
-   "sha256": "6ebf8feae3eda5b8ede0ec6d98cdc6a1818ec34858f59924cee78a51eacf3c9e",
-   "bytes": 272696,
+   "sha256": "166f337f2d59ed57d6494031e67bdb1ac6b6a1cbea0c6440778e5a8095b7c7cc",
+   "bytes": 299858,
    "lines": null,
-   "modified": "2026-11-29T02:50:07Z"
+   "modified": "2026-11-29T12:33:55Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p95.json",
-   "sha256": "9a242a8823ad52ad68d634cf5a69e3bb07a160bd9391726e9b06b7fd50e5a6be",
-   "bytes": 305641,
+   "sha256": "7de39f3d119ae5a125f9a972d4f73e662806d00852be6f9111d98765429fe0b5",
+   "bytes": 334647,
    "lines": null,
-   "modified": "2026-11-29T03:12:08Z"
+   "modified": "2026-11-29T11:18:09Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p96.json",
-   "sha256": "c1098c6d677aee1f7c78222cbf4c89265d5581ed373bc5e945ef939a8c359725",
-   "bytes": 284925,
+   "sha256": "2fb85d9a26a40247f39875245a56002c5ac8c2d11f9af002e6feaf6c572eefb7",
+   "bytes": 305031,
    "lines": null,
-   "modified": "2026-11-29T02:44:42Z"
+   "modified": "2026-11-29T10:35:25Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p97.json",
-   "sha256": "888743da26fb9afee7fdbdf7d7e238680b52cb12e09ab76c77b76b281c6ce5cd",
-   "bytes": 322198,
+   "sha256": "d837232ffdf31f1a17a4167654beb656639b234333b78542bd6ad3f19d55d851",
+   "bytes": 351799,
    "lines": null,
-   "modified": "2026-11-29T02:51:06Z"
+   "modified": "2026-11-29T11:23:02Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p98.json",
-   "sha256": "674e84079caefe11ab4486dd7871b8c273161c398720968f64ab6de9a543c1b2",
-   "bytes": 283887,
+   "sha256": "befb9067b18663939035e2b2fd5250eb2ee0fb7e36dcc79ff17f419973f66652",
+   "bytes": 309894,
    "lines": null,
-   "modified": "2026-11-29T02:48:56Z"
+   "modified": "2026-11-29T11:11:33Z"
   },
   {
    "path": "synth/H4/results/spur_spur-gemma4/contexts/p99.json",
-   "sha256": "7108904789c95a3fbeb4d47b01749868d064fe5b9ea0178b73e196e39f72d792",
-   "bytes": 289300,
+   "sha256": "9e8a9a426bc1efda36bebb18efc33b0393898e5652679f15f4182dc8fc7f4027",
+   "bytes": 309725,
    "lines": null,
-   "modified": "2026-11-29T02:59:17Z"
+   "modified": "2026-11-29T10:36:22Z"
   },
   {
    "path": "synth/H4/p00/questions.jsonl",
@@ -5238,6 +5259,2136 @@
    "modified": "2026-11-29T02:18:44Z"
   }
  ],
+ "synth/H5": [
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/rows-spur_spur-gemma4.jsonl",
+   "sha256": "410f2a3d52326313b01ce95bdcdd58fc67a4b0a97cfe04929d13ef0e9d686f26",
+   "bytes": 10525609,
+   "lines": 37817,
+   "modified": "2026-11-29T13:48:27Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/rows-spur_spur-gemma4.rescued.jsonl",
+   "sha256": "043fd2effb52e72a0028e68d917de53c0380eba50045006a2e6d8d07f3533924",
+   "bytes": 12049598,
+   "lines": 37817,
+   "modified": "2026-11-29T14:28:59Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/cost.jsonl",
+   "sha256": "d99d3ff7bfe68aa73163c112c06eabd87255704041c90ff6cb2798766365fce6",
+   "bytes": 225876,
+   "lines": 100,
+   "modified": "2026-11-29T13:37:23Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p00.json",
+   "sha256": "381a5c694e87d000632b33ad36cfa7a97e50079e4c5b874838f40d18849b4c78",
+   "bytes": 361444,
+   "lines": null,
+   "modified": "2026-11-29T13:30:19Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p01.json",
+   "sha256": "49a3372483cd6979086bcf9fc9d9bfda655de6ea0173dc2ab88c14e4f3d0a4e5",
+   "bytes": 297534,
+   "lines": null,
+   "modified": "2026-11-29T10:19:50Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p02.json",
+   "sha256": "3b5960bba32caddcac33aae57089724b1efbece7daa0b692da5c278931f6f0ec",
+   "bytes": 315356,
+   "lines": null,
+   "modified": "2026-11-29T13:24:28Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p03.json",
+   "sha256": "c49b755dd43d9fef2de302f70cbade6bf4d9c97418c2425d51cb7f3cbd609456",
+   "bytes": 360389,
+   "lines": null,
+   "modified": "2026-11-29T13:29:37Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p04.json",
+   "sha256": "364c427f647f9d396a6aeb0019270d6df12d4b3e341b475a25948932a22dfbae",
+   "bytes": 359318,
+   "lines": null,
+   "modified": "2026-11-29T11:27:57Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p05.json",
+   "sha256": "169d9ed0fab41f689ba3634f5f565f655aa72c2bca489473e3f339d61cff3a19",
+   "bytes": 311142,
+   "lines": null,
+   "modified": "2026-11-29T11:13:14Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p06.json",
+   "sha256": "c77f1261b7d662426404cff2ee92503dedb3f11e4699e629bb71832b92b70a38",
+   "bytes": 330191,
+   "lines": null,
+   "modified": "2026-11-29T10:41:32Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p07.json",
+   "sha256": "969cb4ee478f5b655c09a4c3e9e68265d12bc262bd26ef403c63f5bf0ca26559",
+   "bytes": 305741,
+   "lines": null,
+   "modified": "2026-11-29T10:31:11Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p08.json",
+   "sha256": "812d5bb42a3f8b36abdfd3f95a0395f4a1651881a3528c9ca69670a0094c8b8e",
+   "bytes": 343119,
+   "lines": null,
+   "modified": "2026-11-29T10:45:29Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p09.json",
+   "sha256": "58a1c449a8b370d67e35f4e424d005d1eb171063621f93fa67f94e6601bc6fb5",
+   "bytes": 331798,
+   "lines": null,
+   "modified": "2026-11-29T13:27:45Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p10.json",
+   "sha256": "a747d850f42053cfc8486dc72e9c45f540827e90d54461e6e759a25f859805f9",
+   "bytes": 322278,
+   "lines": null,
+   "modified": "2026-11-29T13:24:05Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p11.json",
+   "sha256": "c3f06004cc005c4481bb5d7bf0c070975a1595a31609c378327b97229a1382c3",
+   "bytes": 334721,
+   "lines": null,
+   "modified": "2026-11-29T10:23:42Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p12.json",
+   "sha256": "26c46ea0247191a514293c6bbf93511055e20f89a8c2e499880cfc61ebb350ec",
+   "bytes": 312317,
+   "lines": null,
+   "modified": "2026-11-29T10:25:07Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p13.json",
+   "sha256": "b44ab71ee7f61c3b4097fb30d4282a8f9a088afdcb2f05313709f3794bee6e41",
+   "bytes": 325759,
+   "lines": null,
+   "modified": "2026-11-29T13:20:13Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p14.json",
+   "sha256": "cf84da321109df1abab9e7b000656ad513e3a881771471e12673a6471f64c6a1",
+   "bytes": 303716,
+   "lines": null,
+   "modified": "2026-11-29T10:55:45Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p15.json",
+   "sha256": "a12d3cee53933d2340b8da1641b30d019ba7c82fa278ba0f2c64a881b4f20f1a",
+   "bytes": 285252,
+   "lines": null,
+   "modified": "2026-11-29T13:20:09Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p16.json",
+   "sha256": "90c3635fcdd1766f6a24a93ce17cc35b1af023c3de261bb87ea9b404bf773912",
+   "bytes": 319330,
+   "lines": null,
+   "modified": "2026-11-29T10:50:35Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p17.json",
+   "sha256": "86523a4f37937f363ad56c4893ec5aeca5dc63d79a5296fcf668aa35cc5668d4",
+   "bytes": 321795,
+   "lines": null,
+   "modified": "2026-11-29T11:18:30Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p18.json",
+   "sha256": "0c6369452748ba91445595f3074e7889ae122e006a852f5a4fcce4e0edf03b82",
+   "bytes": 282866,
+   "lines": null,
+   "modified": "2026-11-29T10:24:45Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p19.json",
+   "sha256": "b7ce2d6272e5e1722ba0c7a5783da03cba165b176eb13a6a04b331a24fa41023",
+   "bytes": 309724,
+   "lines": null,
+   "modified": "2026-11-29T10:22:35Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p20.json",
+   "sha256": "d4ee8a63144dcc0f40deefeaff1cb4d91616f03abf8cd7e9b5477b2fa29ba956",
+   "bytes": 342300,
+   "lines": null,
+   "modified": "2026-11-29T12:07:36Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p21.json",
+   "sha256": "eaf48b57a1b9128d95f84f6f0611c31ddf5e4ccd3f1a3119ff81becb2e4bae23",
+   "bytes": 330972,
+   "lines": null,
+   "modified": "2026-11-29T11:14:35Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p22.json",
+   "sha256": "e78bd5d6bd10245680a59e9821ce4261e7075ce66cd23062a4f2eca1ba05f1d0",
+   "bytes": 316920,
+   "lines": null,
+   "modified": "2026-11-29T13:20:12Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p23.json",
+   "sha256": "f1095bcd7a73f805fbf5d9650a55dcec9ab31de947ff14328ca24d4553d100bc",
+   "bytes": 364976,
+   "lines": null,
+   "modified": "2026-11-29T13:28:25Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p24.json",
+   "sha256": "0e6e3ca114d4b35545a88e567c803f57da60567bd4a958558ac5fc5ca6f608c9",
+   "bytes": 321761,
+   "lines": null,
+   "modified": "2026-11-29T10:51:48Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p25.json",
+   "sha256": "f8a2f786ddf67687040ee062cba8b5346e0ad5ecf47697f40a147564d70a281e",
+   "bytes": 340034,
+   "lines": null,
+   "modified": "2026-11-29T11:28:34Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p26.json",
+   "sha256": "780fc903ced24c6fd7c5c537cd1bcfbc1704516e225d4950360811c2e91a6899",
+   "bytes": 332040,
+   "lines": null,
+   "modified": "2026-11-29T10:47:13Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p27.json",
+   "sha256": "97cc3e20cc7a29ffb4daf12813bd8c19019a1b6f60485660929913a0f6360981",
+   "bytes": 327968,
+   "lines": null,
+   "modified": "2026-11-29T11:03:06Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p28.json",
+   "sha256": "7d091192855524456b9e0da7e0ccee3154b5ac5637f6353f97abfb8411c2dbf0",
+   "bytes": 330137,
+   "lines": null,
+   "modified": "2026-11-29T11:24:56Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p29.json",
+   "sha256": "eb7b44d559cf276f33fd17351e4c5c011237836521f62f45c9c23bf1ffa7f1c8",
+   "bytes": 304586,
+   "lines": null,
+   "modified": "2026-11-29T11:31:23Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p30.json",
+   "sha256": "4fc94c62ffe1f884b4acf2aa9a3f60e741e084c862f1d8b4d15926b438102791",
+   "bytes": 336969,
+   "lines": null,
+   "modified": "2026-11-29T10:52:24Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p31.json",
+   "sha256": "8bfac2bd4f25dcf4aed9890756384cc6e17a847debc178bcb00332b576fc9320",
+   "bytes": 323094,
+   "lines": null,
+   "modified": "2026-11-29T11:12:47Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p32.json",
+   "sha256": "2b0c0b02c25806b215f341fa0e99138ff8ab9976fc0d510d24d9fcbeb1f491f6",
+   "bytes": 320251,
+   "lines": null,
+   "modified": "2026-11-29T11:03:43Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p33.json",
+   "sha256": "6cb0829313532cc3d13562a9e4c1807f8adb7fb359636d18d964ac2c3c74da12",
+   "bytes": 329761,
+   "lines": null,
+   "modified": "2026-11-29T13:29:45Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p34.json",
+   "sha256": "aa245381ced38f1673e977af77063f585fbdddec6dfc97e50029af6cb615dba7",
+   "bytes": 324361,
+   "lines": null,
+   "modified": "2026-11-29T11:22:04Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p35.json",
+   "sha256": "6bd28d0fe6942caeddff50766bfd118c7552401441fa8d2a036eeaeed49ffda6",
+   "bytes": 322979,
+   "lines": null,
+   "modified": "2026-11-29T11:24:32Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p36.json",
+   "sha256": "4cba98eb119a472e7d8c78224d4e2a9ba6e705b73ba8ab67ef5a75a74acf8392",
+   "bytes": 311903,
+   "lines": null,
+   "modified": "2026-11-29T11:12:04Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p37.json",
+   "sha256": "18b17862460bfafb31454b3ff13791b0ba409041b5bc371208429045a17bfb02",
+   "bytes": 309249,
+   "lines": null,
+   "modified": "2026-11-29T11:32:18Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p38.json",
+   "sha256": "5c98aca5336b869d6328584aaeed72c3f35073703b4cbaea44c3a3c086eb44ff",
+   "bytes": 357979,
+   "lines": null,
+   "modified": "2026-11-29T11:28:31Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p39.json",
+   "sha256": "2a12c8aa24d7de8440182753b6bcd137cf3e6e24936f153961109d17fec2d7f9",
+   "bytes": 309410,
+   "lines": null,
+   "modified": "2026-11-29T11:25:16Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p40.json",
+   "sha256": "8b2b7d4658ad525873fdec027b2e44e8cb16fbd18d36b75edbeb60b1d1865f3b",
+   "bytes": 310257,
+   "lines": null,
+   "modified": "2026-11-29T11:31:15Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p41.json",
+   "sha256": "6d37b360f2b831970eb29bc328ae2a5a8d96a137c79a1b82ae8a4eaf01f3ed72",
+   "bytes": 306038,
+   "lines": null,
+   "modified": "2026-11-29T11:04:26Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p42.json",
+   "sha256": "bd12a3376c608ef2b31edb65513d0044f38a26a7dd36349edeb703b19560aec5",
+   "bytes": 342707,
+   "lines": null,
+   "modified": "2026-11-29T12:14:48Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p43.json",
+   "sha256": "7924a0279950e12d2826b157a5ba40029ecfb204badcfa0c6b8ef1bf381eb261",
+   "bytes": 357114,
+   "lines": null,
+   "modified": "2026-11-29T12:53:35Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p44.json",
+   "sha256": "637106a54569c3740e03641335b7f2bbc44a0285696e6200884766efa6391b9a",
+   "bytes": 319981,
+   "lines": null,
+   "modified": "2026-11-29T11:52:49Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p45.json",
+   "sha256": "e6ba68a85f4d34de9d04ccaa3388379bc09ce5f10a4ade31452f49ed617177ab",
+   "bytes": 327672,
+   "lines": null,
+   "modified": "2026-11-29T11:12:12Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p46.json",
+   "sha256": "db4d6eb39cc38d5de6b7e1fedd8ce76415f25a5a4467fab3a8270c003fcce7ef",
+   "bytes": 339973,
+   "lines": null,
+   "modified": "2026-11-29T11:29:10Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p47.json",
+   "sha256": "65d54c11b758d727448180ce6eff4d4018643401f2a4d72bf28a6cfc29beba59",
+   "bytes": 323087,
+   "lines": null,
+   "modified": "2026-11-29T11:20:28Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p48.json",
+   "sha256": "8b0f10c72983af5f0c3308125e712c23ac9718508b7c45c56549d7c8f0126417",
+   "bytes": 359009,
+   "lines": null,
+   "modified": "2026-11-29T11:42:01Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p49.json",
+   "sha256": "fe966cd3b9d92ba69d73f699468249405b4775339772c2cab706550a691a695c",
+   "bytes": 316014,
+   "lines": null,
+   "modified": "2026-11-29T11:20:15Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p50.json",
+   "sha256": "5b70ae268c2045e8e1ae8cdd8d20eedda149a39b539572052fb94295d52f7b78",
+   "bytes": 325763,
+   "lines": null,
+   "modified": "2026-11-29T11:32:00Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p51.json",
+   "sha256": "cac6f2d73655d7e0041eb950840f9f2283b86781a886fdaa0bf7ba5530b66bc2",
+   "bytes": 304863,
+   "lines": null,
+   "modified": "2026-11-29T11:40:33Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p52.json",
+   "sha256": "cd30b1c34e03ffd82c83308e807cf0342555ae61943b8fd491d9139dc6ab6f1a",
+   "bytes": 340732,
+   "lines": null,
+   "modified": "2026-11-29T12:55:36Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p53.json",
+   "sha256": "906d79567096d389955ba45b056f475fe0cf83a8ffb2e3ef1b5ca12cf3f360ad",
+   "bytes": 333733,
+   "lines": null,
+   "modified": "2026-11-29T13:37:08Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p54.json",
+   "sha256": "bb2313c7b5646141e9d6e1f40fa7372ee6e354ce7bb5d66a616b11b6f1d9a688",
+   "bytes": 335722,
+   "lines": null,
+   "modified": "2026-11-29T11:38:33Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p55.json",
+   "sha256": "bab2065c700a52cb67ae8d430a9fc475fe9d890eba0f30ef40f658e59f3c0216",
+   "bytes": 302958,
+   "lines": null,
+   "modified": "2026-11-29T11:42:29Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p56.json",
+   "sha256": "8cbca1ab3c5e381bdafb07c5572a3be77a2fc8acb81c88e613e3e2bdd6248f42",
+   "bytes": 319761,
+   "lines": null,
+   "modified": "2026-11-29T11:51:42Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p57.json",
+   "sha256": "5efc88ab644ff6cb2a6380fa756eb27d77e5025d00023bf78538af720b33a98d",
+   "bytes": 333293,
+   "lines": null,
+   "modified": "2026-11-29T12:34:38Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p58.json",
+   "sha256": "4931e2fb8f48e7411942beadd04d970a2473fbfebad78a7ad0667d4b8e2f25af",
+   "bytes": 332541,
+   "lines": null,
+   "modified": "2026-11-29T13:20:08Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p59.json",
+   "sha256": "33e4dd20952bb72c175c818c3d97412735751893803ff8b4f43c377e8228b811",
+   "bytes": 328475,
+   "lines": null,
+   "modified": "2026-11-29T11:57:32Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p60.json",
+   "sha256": "811c4699179e4ba360e011f210e7076a592e26848aae0dfc874e69f818416e9a",
+   "bytes": 342781,
+   "lines": null,
+   "modified": "2026-11-29T11:51:30Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p61.json",
+   "sha256": "8110be37ad4e341fdb81223e332dc8c6031026f7cb8b5deac154d78b85a347ff",
+   "bytes": 359687,
+   "lines": null,
+   "modified": "2026-11-29T13:27:47Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p62.json",
+   "sha256": "0f0ae64a49471911042e1c18f572b1ebe80a2e4ffcf77b436f41aee2d16cee7b",
+   "bytes": 313916,
+   "lines": null,
+   "modified": "2026-11-29T11:58:43Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p63.json",
+   "sha256": "fd4fbd46aa249665f4aac98e38a917e191f119a26e97f2b24171fe4ab8f12e71",
+   "bytes": 360251,
+   "lines": null,
+   "modified": "2026-11-29T13:20:13Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p64.json",
+   "sha256": "0cf105fd2abc8ba054dc1fb8668eaba6d76c86b961f4d0cfa7f4fc6cd6cef0e7",
+   "bytes": 358996,
+   "lines": null,
+   "modified": "2026-11-29T13:34:22Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p65.json",
+   "sha256": "90c921f35fbb8492a978250918a056f97278d8fa68d73a72c4cb905b91c0eb84",
+   "bytes": 344194,
+   "lines": null,
+   "modified": "2026-11-29T13:00:07Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p66.json",
+   "sha256": "2d247d404ef77fb76fbf8074c15cb09966e1bf38502283598194aac82e0de3fb",
+   "bytes": 333191,
+   "lines": null,
+   "modified": "2026-11-29T11:46:39Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p67.json",
+   "sha256": "6e0e8c8d5a010c7a0b43e55c3f2aca75fd28c5e9ed8209d36d8eb5feafcc9cc2",
+   "bytes": 366522,
+   "lines": null,
+   "modified": "2026-11-29T13:10:49Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p68.json",
+   "sha256": "0717d24f3a800d8b852ce17aaba0ceae8f454ea8dc1ae8d0362341c8091dd97c",
+   "bytes": 298640,
+   "lines": null,
+   "modified": "2026-11-29T11:56:50Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p69.json",
+   "sha256": "cfd55d6e25c78a02d4b2118f2d3c86d49a479f9a94011f6372ed8e6e360c1cbf",
+   "bytes": 325988,
+   "lines": null,
+   "modified": "2026-11-29T12:18:49Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p70.json",
+   "sha256": "0346f2b2430a8068ba9561a4b12f4e1c16d6a93ea4b6c5455b60c474294d3997",
+   "bytes": 343286,
+   "lines": null,
+   "modified": "2026-11-29T12:56:38Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p71.json",
+   "sha256": "c8c0fcf35db277c8ecedbf4fb16e6ecc64492540695039a6f238eb7346d65a0e",
+   "bytes": 344117,
+   "lines": null,
+   "modified": "2026-11-29T13:37:23Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p72.json",
+   "sha256": "20290930e34b84b8e5f02a4273a82fdd1d3b55bb4ece05264db50247a475b3c4",
+   "bytes": 318716,
+   "lines": null,
+   "modified": "2026-11-29T11:58:27Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p73.json",
+   "sha256": "cd100ec5f9722419a3a5461cf0944f230625ec4c796bc62446e25e29f84e9b62",
+   "bytes": 330131,
+   "lines": null,
+   "modified": "2026-11-29T12:52:28Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p74.json",
+   "sha256": "cf7a36dc649a991cf8203b3d9ce984766ed0746402c99f423602190e9506a5f7",
+   "bytes": 292707,
+   "lines": null,
+   "modified": "2026-11-29T12:08:24Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p75.json",
+   "sha256": "9a9778b0027001fc602e489cd6e81737d760623d3f30e725c6e3b59720c809b4",
+   "bytes": 326417,
+   "lines": null,
+   "modified": "2026-11-29T12:40:59Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p76.json",
+   "sha256": "900c1f1f82030f2cd542fd631a1394ef1086ef7a990e32bdbc8537d445792b51",
+   "bytes": 355094,
+   "lines": null,
+   "modified": "2026-11-29T13:12:34Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p77.json",
+   "sha256": "6215cb7fd94c7fb71b2cfec26fdf4de73d6d7572a83f48f7a3e195ee8098840d",
+   "bytes": 305907,
+   "lines": null,
+   "modified": "2026-11-29T12:20:26Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p78.json",
+   "sha256": "b55bfc6a4e2b3d9bb95e1e2ea96233ed4b35b60f4dc1785008028010c8ae13a0",
+   "bytes": 340283,
+   "lines": null,
+   "modified": "2026-11-29T13:07:20Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p79.json",
+   "sha256": "874cb1fbdba72f794f43f0ef9d18095c8a84c2124eb1235ee5f244a6b1381899",
+   "bytes": 345549,
+   "lines": null,
+   "modified": "2026-11-29T13:07:39Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p80.json",
+   "sha256": "20b3d40419022e9166e7f4c0dd654377009ce104aac72b11ec0770d8592c6a45",
+   "bytes": 318115,
+   "lines": null,
+   "modified": "2026-11-29T13:04:30Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p81.json",
+   "sha256": "a20983b716b3149da04926968ff8232330c6beec5a8693b7e3313c0868c4f61d",
+   "bytes": 300433,
+   "lines": null,
+   "modified": "2026-11-29T12:55:21Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p82.json",
+   "sha256": "0cc9aea2d63fefa436f414382804d61f7634cd32f9593707050dc98170b0234b",
+   "bytes": 361843,
+   "lines": null,
+   "modified": "2026-11-29T13:10:37Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p83.json",
+   "sha256": "694e65dae1fa8d0776768a9e935692955a8b202000b6084b8d1eaf5ecbacb635",
+   "bytes": 312852,
+   "lines": null,
+   "modified": "2026-11-29T12:43:15Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p84.json",
+   "sha256": "705d07d3da8d2e615f12399d63d725a30d8f8bf4c3c0ec574bb8375abf363572",
+   "bytes": 345014,
+   "lines": null,
+   "modified": "2026-11-29T13:05:21Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p85.json",
+   "sha256": "e0c23f476e28604d4424b55575c085b1628e9d78b4d94791a10021e1248132b6",
+   "bytes": 315129,
+   "lines": null,
+   "modified": "2026-11-29T12:57:26Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p86.json",
+   "sha256": "d291e1962b6959f39ce801342aea76bb04ab8bfddefd9d07597ed514ee45c064",
+   "bytes": 328874,
+   "lines": null,
+   "modified": "2026-11-29T12:55:32Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p87.json",
+   "sha256": "a3872f40d5aa6e8c8f983316ef81d358b3d887fa63a79f351571e2bc31491391",
+   "bytes": 318233,
+   "lines": null,
+   "modified": "2026-11-29T12:39:45Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p88.json",
+   "sha256": "002a8f377b36d9fecbf9f2a37cec634052a2ed0f48e17bb5d343a14fe67a2cad",
+   "bytes": 324094,
+   "lines": null,
+   "modified": "2026-11-29T12:36:21Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p89.json",
+   "sha256": "7a63dbe26eefb266a4d1f64081f290cb7221c7f84525051bfe92fc000b6ca95b",
+   "bytes": 305402,
+   "lines": null,
+   "modified": "2026-11-29T12:41:32Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p90.json",
+   "sha256": "5405a7d568ba7189bf40b656b6cab9255b3cb2f2582bbeeb2dbbdf1d25813159",
+   "bytes": 378670,
+   "lines": null,
+   "modified": "2026-11-29T13:08:07Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p91.json",
+   "sha256": "6a56dffe90940bc8ca13fc92b5646112dbbe93c204e1995d1c6dfd25d4620148",
+   "bytes": 305865,
+   "lines": null,
+   "modified": "2026-11-29T12:58:46Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p92.json",
+   "sha256": "e1bbb725b636be98be3fd4e9fc442877116502b7b4623d7b4b376d339a17ad8e",
+   "bytes": 353973,
+   "lines": null,
+   "modified": "2026-11-29T13:02:42Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p93.json",
+   "sha256": "d2d49fbcf22dc937fe6748a4b9854c5c0355ec21d5fd9a7ce919f76c9b80e5f8",
+   "bytes": 327739,
+   "lines": null,
+   "modified": "2026-11-29T12:56:02Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p94.json",
+   "sha256": "0e56e86d35d4f71de8e252dc7c6aab1bc81b53db1a810b56815b4e649a5f2f44",
+   "bytes": 314667,
+   "lines": null,
+   "modified": "2026-11-29T12:52:28Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p95.json",
+   "sha256": "9cae6d6813cc3576eacd82fee63d6d3edf38a02fb6dedf0169fabca6940b2acb",
+   "bytes": 330886,
+   "lines": null,
+   "modified": "2026-11-29T13:07:06Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p96.json",
+   "sha256": "92ab863e71ded5f5584eeea4c2b37339fd83cf83fc9cb761e28f57554236aadd",
+   "bytes": 332837,
+   "lines": null,
+   "modified": "2026-11-29T13:15:20Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p97.json",
+   "sha256": "28df1e19dfd19577092de1ec1daefcaa7dba4206d5e7856b4793481683e33864",
+   "bytes": 313964,
+   "lines": null,
+   "modified": "2026-11-29T12:56:53Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p98.json",
+   "sha256": "352c62f6043947a38499f7fe97169d684474bea0b89ec0a2bf2df717ad63cf86",
+   "bytes": 321641,
+   "lines": null,
+   "modified": "2026-11-29T13:09:33Z"
+  },
+  {
+   "path": "synth/H5/results/spur_spur-gemma4/contexts/p99.json",
+   "sha256": "12a5318fe7f72ec9b4c3f8845c79ad0868643503084cf790f5baa9edf33d3717",
+   "bytes": 308778,
+   "lines": null,
+   "modified": "2026-11-29T13:02:42Z"
+  },
+  {
+   "path": "synth/H5/p00/questions.jsonl",
+   "sha256": "d62ab3328820b645ee8f617feeded39bd74574edb303f954147eb8225edd5361",
+   "bytes": 12546,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p01/questions.jsonl",
+   "sha256": "13164b03d81aef5520a957a7c02cd66e973d44a4af9fac5d96862da032a48529",
+   "bytes": 10766,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p02/questions.jsonl",
+   "sha256": "55736ab065b855f5db73506ec56089c4441443e78498eddfb1b21f7e7699e9a7",
+   "bytes": 12458,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p03/questions.jsonl",
+   "sha256": "5acc89b7d68f8b6c0e33ea1f6156c560fa65fa166098ff5350f5118dbcc73828",
+   "bytes": 12980,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p04/questions.jsonl",
+   "sha256": "e58b4f399c7d0f19c2b275076047fbbbf76a7ef7a9a422d8d6a4d25e00311597",
+   "bytes": 12203,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p05/questions.jsonl",
+   "sha256": "fe55c239740960c2d50fec7281e5454d34bc065a99af0c6c42b879f6433e017c",
+   "bytes": 12189,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p06/questions.jsonl",
+   "sha256": "d6ea372584ad50e7b81f0e3b042e5099387329b2e1fba7548b4fc8f1700c8f1e",
+   "bytes": 12820,
+   "lines": 32,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p07/questions.jsonl",
+   "sha256": "985382fdffbb1f44c2f6ffcba407520def4a8320b9452b583b9a564535f016e3",
+   "bytes": 11806,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p08/questions.jsonl",
+   "sha256": "dbe4bae3aa83bef9918f8714281e84c0376459ee760eb296d9b217e9994f1402",
+   "bytes": 12473,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p09/questions.jsonl",
+   "sha256": "c898e76d5c147a892a2b8d32166ab27e2c4612af9b31e19050767fd7f41d8527",
+   "bytes": 12018,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p10/questions.jsonl",
+   "sha256": "07e55054ddea522921225a28392cdfdc02aef1d83f0a0f20c5d802ba6317de6d",
+   "bytes": 11991,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p11/questions.jsonl",
+   "sha256": "5ca7696536c0d56761f40119f3390b6505aa77db452108725168e6808be8054e",
+   "bytes": 11892,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p12/questions.jsonl",
+   "sha256": "657975cbe2ded2e6b9daf9cefb1de166dea35ed4364a8ec021f94fc02fea7cde",
+   "bytes": 12062,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p13/questions.jsonl",
+   "sha256": "2ca8dfc5da3b8cdbf5197bbd32ab6d0c86e3d2ff996b142deaef180b2a1f2fa2",
+   "bytes": 11986,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p14/questions.jsonl",
+   "sha256": "c41771326332f18bb25c4c36b123b4dfbc811940bab5221448ed3a717eae6af9",
+   "bytes": 10665,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p15/questions.jsonl",
+   "sha256": "0ef8689b70ff2281c0df2504da35c670a6ee5a8272c823c6bf3be7c54562f7af",
+   "bytes": 10884,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p16/questions.jsonl",
+   "sha256": "4aac093c4b40294bac1c560a563cef6c5582b1e20e3dd7cd912135a2e9317343",
+   "bytes": 11356,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p17/questions.jsonl",
+   "sha256": "5bffa5508e301e7210cf3467c521c9fc0b0cb70c58ea160ef732f8d0acfc0460",
+   "bytes": 11267,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p18/questions.jsonl",
+   "sha256": "dda0b360848c1c31f571872d81f1eec78e263e731c12a85b7d728ad0fd893c33",
+   "bytes": 10698,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p19/questions.jsonl",
+   "sha256": "235d0ffbba4a0077b921f839121160743337acbd6fe986029a788a9d3963106a",
+   "bytes": 11120,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p20/questions.jsonl",
+   "sha256": "7553219d59696eeef2c5592d06537f764baaf86af304bd747b6ac22bf61ee76f",
+   "bytes": 11557,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p21/questions.jsonl",
+   "sha256": "a02e7792dad789442b248c3e1b12154a9f7f0fb90a08815852e3f4b5ef897cf9",
+   "bytes": 11516,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p22/questions.jsonl",
+   "sha256": "01f4223ac5f79c4ddf6563b1ef86741993876772b20107a4300562816564ce60",
+   "bytes": 12498,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p23/questions.jsonl",
+   "sha256": "3884ae5a736ae3bf9145ee54466e0032705e47576e958a1802c0868d0c6927fc",
+   "bytes": 11434,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p24/questions.jsonl",
+   "sha256": "6d12aca8b4075b520203ae375b70aea2c5926d34f0d1b595d4495c03cbf55362",
+   "bytes": 11334,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p25/questions.jsonl",
+   "sha256": "d83b6eb66f7248dc14f9cbc9577fe740324517e5f46c561bd4f454819bb7108c",
+   "bytes": 12181,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p26/questions.jsonl",
+   "sha256": "f815e980fe125feb358e9bb97ea752371e9552fe250f3274de0e1fd10f28782b",
+   "bytes": 12287,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p27/questions.jsonl",
+   "sha256": "56ef7334bb101469d7a8feaea864244709c3ed2736196ba245e7c7e654e50d66",
+   "bytes": 11653,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p28/questions.jsonl",
+   "sha256": "54abff88a407e05c0ae3289b7b2cfe90812de88d3d2aed08b10e6545f18871d8",
+   "bytes": 11994,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p29/questions.jsonl",
+   "sha256": "3da5925ea1f76d38f3402a753ef2d4288d3d3e7a31f6b65f7c93c56f9c703545",
+   "bytes": 11285,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p30/questions.jsonl",
+   "sha256": "49d783ee10bb8e25f8dde373c4cb93388b3a80012bce950b04f8bc92e6e04f12",
+   "bytes": 12277,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p31/questions.jsonl",
+   "sha256": "5e256ee456431e0e4c980d9b59f2119d2c9d3873f83fd4bedd8a01b62b266db6",
+   "bytes": 12153,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p32/questions.jsonl",
+   "sha256": "d8b57b2c4e2efb1bb2b318cf683bd45d1796f929fc4d2abada1f651d7f5ef491",
+   "bytes": 12753,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p33/questions.jsonl",
+   "sha256": "5685fb555cb38d3b491064ce5f7bdb2e13b246adb4739e757fce12ccc0b54d30",
+   "bytes": 11392,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p34/questions.jsonl",
+   "sha256": "3893f2429d2340d5214530f3d2ecca91f8e8657865dae9370bc9d1af758dfd05",
+   "bytes": 12633,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p35/questions.jsonl",
+   "sha256": "6c7edc216a36fab261b73a6dd323ab777ac33a2797ef7a31bd4d2a5d33715395",
+   "bytes": 11525,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p36/questions.jsonl",
+   "sha256": "cd7239e1eb1a2a475b899a7756c8b957f5561cdeb187cffa8133959326c48a1f",
+   "bytes": 10935,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p37/questions.jsonl",
+   "sha256": "c664c102deae8ef60aa914486db8da4ff6484ba2a217683062f29478e105a70c",
+   "bytes": 11477,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p38/questions.jsonl",
+   "sha256": "d0c9a5c7ae816ece3c7df34dd996ea27668a483fc546749712ccc5fbf83a1167",
+   "bytes": 12629,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p39/questions.jsonl",
+   "sha256": "b0ff3ceb20dd42e1cef5ba6f452bf08b0a17975c2532bb36f28ef7fc02a198c7",
+   "bytes": 11607,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p40/questions.jsonl",
+   "sha256": "7214836871cff0c7da6b4ba6a551c7280351e54033666dd20b9c8affc6ed6641",
+   "bytes": 10775,
+   "lines": 26,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p41/questions.jsonl",
+   "sha256": "f6468b6551216d251b0d282444f675205d37e95c76a56b6c10b22e8c16b30d77",
+   "bytes": 11492,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p42/questions.jsonl",
+   "sha256": "e2c59635c6e13031d50a1dc7f4160a09329bddb545049d2a62593e9a45365cbe",
+   "bytes": 11632,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p43/questions.jsonl",
+   "sha256": "aa2999e76f98f0bdef022599a44519b6f6ee44c0557ca1e4526bf4ff63e55fea",
+   "bytes": 11670,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p44/questions.jsonl",
+   "sha256": "27e0cf1f9571e300c6c2db09a88861538299185d41116c1156a63d1409c5a3b7",
+   "bytes": 10901,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p45/questions.jsonl",
+   "sha256": "23af02d80ae1e692d635f4cadc6a1d21e455868f78a842fe486e8a0fa7b66916",
+   "bytes": 13199,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p46/questions.jsonl",
+   "sha256": "23c8ec9d677b80ade4cb652e4f53d514fc39edf12fa544db5185c3466f927f44",
+   "bytes": 12415,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p47/questions.jsonl",
+   "sha256": "9898051f1853fdcd152964de90b5afb366b00090bb1bbb9895082e693c48599c",
+   "bytes": 11792,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p48/questions.jsonl",
+   "sha256": "fea407d53580f9118aaaf31a2b30d7c4569e5d5ee5b375bfa478ec5c87afa18a",
+   "bytes": 12674,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p49/questions.jsonl",
+   "sha256": "51ed16a439d5a159a7f611bb0514925a514782c63fa4dd9ecc0089184dbac801",
+   "bytes": 11945,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p50/questions.jsonl",
+   "sha256": "91c7b95ecef2f50f1977e1b025abca623624c6fcce7314ebbfe3e4d3ef9990e6",
+   "bytes": 12202,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p51/questions.jsonl",
+   "sha256": "97a4f0221b5cfae3f6cf4911cb785c6d28b46fa3f16a32152b1c36a539d20cb9",
+   "bytes": 10490,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p52/questions.jsonl",
+   "sha256": "197139be1d6177926793711cafb12399373a295d6dfd862bf7ee50dbf1de0132",
+   "bytes": 11546,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p53/questions.jsonl",
+   "sha256": "2f75d34c2bf9586d7d5ed538f9938346f24927c5cc829496378b461ee969e804",
+   "bytes": 11409,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p54/questions.jsonl",
+   "sha256": "5f6220d59bb26e58f8742c573b08dae5d555ebde751b3734f2c1cc0b5be99e38",
+   "bytes": 11665,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p55/questions.jsonl",
+   "sha256": "1a7986e76a22609a7d4ebb9012bfd35aa06f043c5dd1d7c8fdeccc01e4cbff6e",
+   "bytes": 10704,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p56/questions.jsonl",
+   "sha256": "869133fa30f594b45bd3b1136cce2d70a75b50fa738d58b3dcf026a602cf1e00",
+   "bytes": 11944,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p57/questions.jsonl",
+   "sha256": "77e12674b01253be3e78682a779f8e9ddaad8bb9c8d219a14676a77a9dae0fb0",
+   "bytes": 11161,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p58/questions.jsonl",
+   "sha256": "0b06ba0931fc1a1cf5dd0af761a489f7d674db5a9e43fe85b564d144f6c73754",
+   "bytes": 12825,
+   "lines": 32,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p59/questions.jsonl",
+   "sha256": "119e324b0a2f0b93eacae0ed48bfc7ff1a6750a27417d085c9b2a0b99aec7560",
+   "bytes": 12640,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p60/questions.jsonl",
+   "sha256": "3719e4a5e7c8c9734a1f2f1b73726cf50c84ea4742d32679458198029815e08b",
+   "bytes": 13049,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p61/questions.jsonl",
+   "sha256": "5402d50bcc403181e809729601edc2bdf2108479dc60a0303e561955643b68d7",
+   "bytes": 11965,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p62/questions.jsonl",
+   "sha256": "b5d09e4e3382ebf6e89c882a1d31a2dea9515cca6174009bebf6e66c1195acd7",
+   "bytes": 11709,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p63/questions.jsonl",
+   "sha256": "2a4b2cd5bc5dcb94c51753ef334e18966d5c5856ed3b740f00e4aa051e053ca6",
+   "bytes": 12586,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p64/questions.jsonl",
+   "sha256": "a7c7c637ddacd245f435a9abc25b05e9f4e9c233e323ec5c97f1a1723f402d76",
+   "bytes": 12072,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p65/questions.jsonl",
+   "sha256": "8df14fd1b11efd58228f4db27e7c84891ce700c91ae22fee2c3720d49ad3c404",
+   "bytes": 12216,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p66/questions.jsonl",
+   "sha256": "adce2eccc58b75a32b0875893c974d24231f1e89269ef30a111bae1fb36f98a6",
+   "bytes": 12826,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p67/questions.jsonl",
+   "sha256": "45490f7d1683bd7ee20dfaf98431a8f9ccc62f4955b29441b9ff46b11c619e18",
+   "bytes": 12089,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p68/questions.jsonl",
+   "sha256": "89cf050cba0493ea8250009de9733a496021f2f419c5aa84b4b7654a4ee52295",
+   "bytes": 11594,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p69/questions.jsonl",
+   "sha256": "7aaab611becc0f54bc1ee556d33bbfba4b8839d422854ccaa7164097ce3c50d3",
+   "bytes": 11108,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p70/questions.jsonl",
+   "sha256": "c720e8fa2d8242e12a1f2a6ea7cd9dbe5276aa8f15a591dfff01fd7c2b8a79e4",
+   "bytes": 11162,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p71/questions.jsonl",
+   "sha256": "d7d46f8bee751fb4447524c7104d2cac6c05ed31f4ce9ff5485d3b991f19f893",
+   "bytes": 9750,
+   "lines": 26,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p72/questions.jsonl",
+   "sha256": "1f400ca556811b33fb441ff2141fa9c05878161c08541c4623b48d52a51004fe",
+   "bytes": 11379,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p73/questions.jsonl",
+   "sha256": "8e0077778402bae067c33574358fe9542c2d3824e67ea360281baa0da73ae57c",
+   "bytes": 11374,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p74/questions.jsonl",
+   "sha256": "7c75fa11ffe7f7d9ef06c8e92371d6ba7ec2eb6439911ff64e344e3533345536",
+   "bytes": 10902,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p75/questions.jsonl",
+   "sha256": "152050d04ae3b684e2e4ede4495d6cb70c632c709dc22c76087a1d57742a3d1b",
+   "bytes": 12673,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p76/questions.jsonl",
+   "sha256": "ced3f5993a883843a6212aa7d2ecd908d1ebc3a4c783c3b8093df8f4587bcea6",
+   "bytes": 12152,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p77/questions.jsonl",
+   "sha256": "5062448959fa04af8c9c3b2f8808c39dc2bc20374a6a6fa6aeaa2dd0d74fd10f",
+   "bytes": 11354,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p78/questions.jsonl",
+   "sha256": "66d3ef9bf63199c0cc9a58e68891d2ccf8a51b6c41b282ab368ee7a9f316c6dc",
+   "bytes": 12253,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p79/questions.jsonl",
+   "sha256": "ccbb0a67511de553a8c8121a40a0934b7b94ea8cfa7aa146d7006e756e5112b4",
+   "bytes": 13115,
+   "lines": 31,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p80/questions.jsonl",
+   "sha256": "01bde07c848f3ce4aa87979a8cc065b0bed13595ccf4b86b1652c104f24f1178",
+   "bytes": 12449,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p81/questions.jsonl",
+   "sha256": "4566afe0874aa15881b3a5428d3e01d2cb48f2b3493d01e7b53a125d9687065d",
+   "bytes": 11978,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p82/questions.jsonl",
+   "sha256": "2f7bbdec80210769a3d28a470e2f3783a1d6042947ce9b208e61dc9c28e76d63",
+   "bytes": 11513,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p83/questions.jsonl",
+   "sha256": "9fb747bb456442867ea05e2bddbcdf1c59eaf6acb0867f29c6454ac25eea433d",
+   "bytes": 11654,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p84/questions.jsonl",
+   "sha256": "0303d8ddf74a24d6a144f70122c590a410ee4b659e8d29547579ee0b049fcb68",
+   "bytes": 11153,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p85/questions.jsonl",
+   "sha256": "30f11a0bf596ccdca4c1858b7734a2d9596ca18d1dcc32c31a79e88d78d513fd",
+   "bytes": 10507,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p86/questions.jsonl",
+   "sha256": "dc837e30ad1d550a5223a57b01223e15fa879ad8fb4110dd731eb90bae388573",
+   "bytes": 11716,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p87/questions.jsonl",
+   "sha256": "f47a28ef35c575c11db571e874e88b78228930ecde6ab50e41efc03183fcb33b",
+   "bytes": 12102,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p88/questions.jsonl",
+   "sha256": "194fdfcf3211031e95c4c1925f985e801b904ee5fc140b12fd0b9ba0905a45cb",
+   "bytes": 12228,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p89/questions.jsonl",
+   "sha256": "6d0c6971c5b4546f41b35fafa5869e7246a0d670007d0d1c3827d822ae802cd3",
+   "bytes": 11196,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p90/questions.jsonl",
+   "sha256": "0678f7ad913f917246c0e475c53d234484d5b98aba908a62120cf6a3ebc590da",
+   "bytes": 13341,
+   "lines": 32,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p91/questions.jsonl",
+   "sha256": "4a04306180383efc588eed23a87cfc86a16d9d08d9219d8937a7920314824bde",
+   "bytes": 11015,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p92/questions.jsonl",
+   "sha256": "9b027f995c75e91158e9320fbbb9fb80cffb220cbfb8d277d714ef5ee519a8e6",
+   "bytes": 12374,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p93/questions.jsonl",
+   "sha256": "323a9fc7f6ef85e14d52b7298c2479779dadccc19eccd4360bd5a46cfea490a9",
+   "bytes": 12483,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p94/questions.jsonl",
+   "sha256": "4add851b42b1b16ae8f53d36a91360d6658675dad0c875ac1708669606cd5211",
+   "bytes": 12095,
+   "lines": 30,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p95/questions.jsonl",
+   "sha256": "4ad47f6e16f7a5a148b6c595e6c4f62333f350134ecf72997445cccbd9f6ed9f",
+   "bytes": 11165,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p96/questions.jsonl",
+   "sha256": "29be95a848e7913411b4475a23be5b2216f0c9422faaf65dec072fcafce5197e",
+   "bytes": 10637,
+   "lines": 27,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p97/questions.jsonl",
+   "sha256": "9b8ece1315184f6d601548023029a5ddf680452a69e91b1dfd6991e1c0d51dfe",
+   "bytes": 11518,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p98/questions.jsonl",
+   "sha256": "d36ca50bc7473ec4799bc574428e37c0cef67426aaae3908886fa9890a76c716",
+   "bytes": 11328,
+   "lines": 28,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p99/questions.jsonl",
+   "sha256": "97a56051eacab327c1cbd99468fd959a502c4f022d7a7d01ae9e16a00dadbe5e",
+   "bytes": 11612,
+   "lines": 29,
+   "modified": "2026-11-29T10:03:33Z"
+  },
+  {
+   "path": "synth/H5/p00/conversations.jsonl",
+   "sha256": "f668f98513ce28023604da5f6e70ebef823bee58d3ef8637dbecfe409654f23b",
+   "bytes": 517365,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p01/conversations.jsonl",
+   "sha256": "32ef80ef6ece19096344e529dfec3dbca1e09b462f4908dd5dfe969c3a396ebe",
+   "bytes": 502611,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p02/conversations.jsonl",
+   "sha256": "57b8f1731e07be3b8b1bd9e24f5a2a3e763f3881539436556a11f6037cda056b",
+   "bytes": 387566,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p03/conversations.jsonl",
+   "sha256": "516754d92ddc6dbdedb99b090407617a3a4208db34a4d78120ab21d1899d9fa9",
+   "bytes": 642273,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p04/conversations.jsonl",
+   "sha256": "7b7919b4e95b32c17b7c140465dd2ca79d69a6c1b397d7bf05540d0f40acea23",
+   "bytes": 501488,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p05/conversations.jsonl",
+   "sha256": "c4a1f7addab1f94ee0399bd1514ed8392f2d928a8cb6516de79b8b6c95f77a7d",
+   "bytes": 486767,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p06/conversations.jsonl",
+   "sha256": "1460016b7d955548c0e8423772f278f6ca3600843195f7fc7151b3b2196a7cf4",
+   "bytes": 574545,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p07/conversations.jsonl",
+   "sha256": "b756d35d62dfcaa6371aaee2df4b4e33ce85c8ad054f8078071e89481317ec1b",
+   "bytes": 404715,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p08/conversations.jsonl",
+   "sha256": "301b4b69002de3c455319ea25ba1851092ffee5be6df172dfec2fce091553b76",
+   "bytes": 447736,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p09/conversations.jsonl",
+   "sha256": "162320a6ccdeabb51c822257d77a64c3f38e0a43addcfdee6bb20927e1c14296",
+   "bytes": 470580,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p10/conversations.jsonl",
+   "sha256": "72a85649770e36c6282506eb6238146e3f04efba5815a75db62b0b51b9f707bd",
+   "bytes": 344816,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p11/conversations.jsonl",
+   "sha256": "3f1f9d3e0a4d62e5325513460f192e4bde254949f48ed9ec990fef1d955f75a3",
+   "bytes": 522759,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p12/conversations.jsonl",
+   "sha256": "c65e8a98a88bffc8989011c82b06464371c958b3e0ea3edbaf0b517b8b6769b4",
+   "bytes": 516354,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p13/conversations.jsonl",
+   "sha256": "bd0f0563ddd43955bcd7c36f102c0ff8d5504d494e4c02c090d49a0c96582cf0",
+   "bytes": 528893,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:26Z"
+  },
+  {
+   "path": "synth/H5/p14/conversations.jsonl",
+   "sha256": "bc7c53386f8bc5bda4be4826dd77972aba9f366f4c99da969a45639fee6a3b9c",
+   "bytes": 601437,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p15/conversations.jsonl",
+   "sha256": "8ea5ad4f1dd9a784d2aeb1240098bfc6fee787647392f6cb891865ab0fc39014",
+   "bytes": 422051,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p16/conversations.jsonl",
+   "sha256": "e3145a4e53db1cab6977f9b865e07515fe3cfae5916e8c61018d878bfd4cd402",
+   "bytes": 535843,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p17/conversations.jsonl",
+   "sha256": "8c1d374267004973a9d6d06b81eaa1446951d029c377dde333838235b68e84d2",
+   "bytes": 600880,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p18/conversations.jsonl",
+   "sha256": "a29a8909ee821e0974b1aee8877c3f40d2168823dab12a883efc2afafeb7bad5",
+   "bytes": 412171,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p19/conversations.jsonl",
+   "sha256": "b49ac4a325ee287800e9bd219b7b30f2da6f68a56722bafd59197d8fcbfed7b0",
+   "bytes": 350190,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p20/conversations.jsonl",
+   "sha256": "81e212ab97a85c1939b407d682df7289a89ff93f2120b45e07f6a7722fe651b5",
+   "bytes": 625627,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p21/conversations.jsonl",
+   "sha256": "c0d7eadb4367dad75442adb8b098c25be52d6e1c43b130e002eb3a3a340c12fe",
+   "bytes": 488310,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p22/conversations.jsonl",
+   "sha256": "a91e6615ec7ed493a2ab054893695a1b967af599e3cb8efb7aae487f824a4004",
+   "bytes": 476907,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p23/conversations.jsonl",
+   "sha256": "86011b31637a2d3f84a15c20f2a314300cd3f1b9ed0f9bcdac274409460617e8",
+   "bytes": 630426,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p24/conversations.jsonl",
+   "sha256": "37d8e967839bf5905a487eb0ca75e002a1c2cc0bfdff1524f03e1db0ba04ef6d",
+   "bytes": 657771,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p25/conversations.jsonl",
+   "sha256": "983d525a76b3e35547f501436496c79d80440f7316ce24a9b6a447363c416642",
+   "bytes": 604822,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p26/conversations.jsonl",
+   "sha256": "8acaea9ae3480a87a3746ac6308ecaffce1fcf361d8eeb2cca312a9a57b3891d",
+   "bytes": 516296,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p27/conversations.jsonl",
+   "sha256": "c1792ab2fdf8262b5a0e7082fde54bf0206b7e3c77cfc58af9723f6062ef06d1",
+   "bytes": 577395,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:27Z"
+  },
+  {
+   "path": "synth/H5/p28/conversations.jsonl",
+   "sha256": "51dec814688ed9c9c551e908a74c7e6ba8158c4ef4ac593dd834f93722567e32",
+   "bytes": 619876,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p29/conversations.jsonl",
+   "sha256": "96ae611d99f7a288e247a528c757343fc64467b218e724934a8573bca8b93317",
+   "bytes": 566425,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p30/conversations.jsonl",
+   "sha256": "19a4f8031bffed5cf6610227597eef7aaa6742c4c44c155b6081230e9f16a16c",
+   "bytes": 528833,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p31/conversations.jsonl",
+   "sha256": "822429e9da8c9f1b18200a676a162637ed4dc86733b3d8b48a5394a83a001c04",
+   "bytes": 544924,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p32/conversations.jsonl",
+   "sha256": "b2e17c05fcff0ce04034779a5fa1c7c92b76d875f7a30cf7cf94a072216efeb8",
+   "bytes": 358091,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p33/conversations.jsonl",
+   "sha256": "b6e36f1aaef0b9e9aa55469298d8534349f3aa4ea22bf11b2153bf5e0a575193",
+   "bytes": 482477,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p34/conversations.jsonl",
+   "sha256": "b0e29e32ab7888c604de78ad978ab385ce0b0f75f6de9831f4c8aac2d5c96f1e",
+   "bytes": 355534,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p35/conversations.jsonl",
+   "sha256": "f3ce259162220327b7455731f8746c6c98be5e0d10a82c3a51afe9558dc8a0f5",
+   "bytes": 570545,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p36/conversations.jsonl",
+   "sha256": "31c8af360702c57e31b8feb200d4c73a90e6b4ffc30b6677870fd4b7d83ca871",
+   "bytes": 547855,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p37/conversations.jsonl",
+   "sha256": "1a9108f67f2fc7197e603adce533eefdf2a832a54827851c87395205dc8d1a8f",
+   "bytes": 386777,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p38/conversations.jsonl",
+   "sha256": "3e2366e8fa7c618a0baf5ac6fd573ce91fdf363d5e9cf469a8c709f8dbec9528",
+   "bytes": 352283,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p39/conversations.jsonl",
+   "sha256": "529a306df04e5c1321236c8be2169b18f63879630862f1a8869dc8b4f1bb41f7",
+   "bytes": 345898,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p40/conversations.jsonl",
+   "sha256": "9ee035d717636604b8895d0cfb164569af469c654a1807e6a223ae4dbbcf5677",
+   "bytes": 496039,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p41/conversations.jsonl",
+   "sha256": "0111076fc2bea99bedb00808d481d60c3e520572f3168dd64459e793e1ea9783",
+   "bytes": 533090,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p42/conversations.jsonl",
+   "sha256": "aa00d772cefd685467e3e6985b24c8602a41ffab3286b6b1bf5b0588b5b95acd",
+   "bytes": 401345,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:28Z"
+  },
+  {
+   "path": "synth/H5/p43/conversations.jsonl",
+   "sha256": "f18b706f9bcf2b14a9c6ba101b0f890fd7d368d6aba5a02b1f43ef2ccf22984d",
+   "bytes": 548078,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p44/conversations.jsonl",
+   "sha256": "db98d8dedfe3c305813ac2d78679453ed22b300630c8d35f38c51cb3d59ff2b8",
+   "bytes": 360314,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p45/conversations.jsonl",
+   "sha256": "e811d614c0102d08a33f9972b002a41fb9e615498296c93b34ecf643c7f5ee5a",
+   "bytes": 531298,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p46/conversations.jsonl",
+   "sha256": "a759615d2ef11a4484ebdc3afebaff0524cb282f254ca4f8544718cfc5133f35",
+   "bytes": 371286,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p47/conversations.jsonl",
+   "sha256": "f7ae31fb5c14bb8cd103356a041102d10b363363e3fdccc8e181c1db65d5cede",
+   "bytes": 473620,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p48/conversations.jsonl",
+   "sha256": "074bf0a982170b68440626b05e563a93e7e5c7b2f4024accc86a2617bfca2a76",
+   "bytes": 530700,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p49/conversations.jsonl",
+   "sha256": "626c7165f123c5f4639e06b1addc02b0fbb7f8acbc6f7850412694907a90d75c",
+   "bytes": 482125,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p50/conversations.jsonl",
+   "sha256": "b32c5b570fcb99807cf1760ce13fd10b3a457cf96a67196771d9146ecf8e75fa",
+   "bytes": 383088,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p51/conversations.jsonl",
+   "sha256": "e9aeb1fc1799e4bf0bfe4cf51f6bc7c0b682a1a1e5dc95826fcccec1f04b3a85",
+   "bytes": 505800,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p52/conversations.jsonl",
+   "sha256": "8d89229b501b10c9e4a0baa45a61ce4824aae1fe31b4f632837c95f9fece9d10",
+   "bytes": 653038,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p53/conversations.jsonl",
+   "sha256": "a517a832cfe4f1c4c7675e8cc7001bc56731fa39a06693021bb12345c0a5d5d2",
+   "bytes": 579343,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p54/conversations.jsonl",
+   "sha256": "552e5e202ab22361615785a71153426ce3392a079d9d5ef5f371e2551ca4b729",
+   "bytes": 599009,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p55/conversations.jsonl",
+   "sha256": "8fb0fdfdd964188c51702675f2ed607619a07762ed32b3314ce25b3ec4eff219",
+   "bytes": 337894,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p56/conversations.jsonl",
+   "sha256": "7dfebd079e5c4100d699fb153e954b658300bc69ebb596bae9fc9efa26e3a832",
+   "bytes": 502249,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p57/conversations.jsonl",
+   "sha256": "1139bcaec7eab38b7ee368177df490c0e3cf54dcd25803e48625a37aba94752c",
+   "bytes": 546030,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:29Z"
+  },
+  {
+   "path": "synth/H5/p58/conversations.jsonl",
+   "sha256": "186037557ca480940968c6a34141785eacd4aafd56a9ecbca17b0071725d844b",
+   "bytes": 363959,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p59/conversations.jsonl",
+   "sha256": "25aef215b1c48895fcf310c495184ad38261c7b8d28d65b6e469de21ed671750",
+   "bytes": 560126,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p60/conversations.jsonl",
+   "sha256": "699fc097b1abd2d98c03cef8d6fec639f4ffb1068d24aa68488fa42af5d3df63",
+   "bytes": 520057,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p61/conversations.jsonl",
+   "sha256": "1b5d04fad440c19c1f42bdda59baf925eb3f653a44a0dbb6c9a3c3039b167139",
+   "bytes": 660407,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p62/conversations.jsonl",
+   "sha256": "17b3d9107c7d6ac57b0bf9611469d3c4c40012582e968a019f5b3e1760f903d3",
+   "bytes": 612757,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p63/conversations.jsonl",
+   "sha256": "de88aac3d6ac1c504da92aad299f34e431f8ea46a4d8c46e95e4a8b6668d2e10",
+   "bytes": 532216,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p64/conversations.jsonl",
+   "sha256": "991772cacfed5d529fb74312c38452bdbcc6352c5dab7aa27350552eb350b688",
+   "bytes": 578374,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p65/conversations.jsonl",
+   "sha256": "7f92d8a18aeab419af5711d701794fdccedbf4bb74f81dc72d90d3861aa1bdec",
+   "bytes": 519028,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p66/conversations.jsonl",
+   "sha256": "31077ff049e229d00e322b4bf84524fe00c1e3ce581d8d620ffb7bd26fe6130e",
+   "bytes": 363834,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p67/conversations.jsonl",
+   "sha256": "dab14294c1aac78170cbebe07c533bd2cf2711426ba2de8b74b368e6121617b2",
+   "bytes": 628269,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p68/conversations.jsonl",
+   "sha256": "70272d2021170127bfd42f7144fdb2454daf3caea5ea1a58e118963f30d0350a",
+   "bytes": 549283,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p69/conversations.jsonl",
+   "sha256": "f2e9d21f19cb71f109ed6814c1ac8f0b9e2dc700ee823719d335e372f02112c5",
+   "bytes": 583275,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p70/conversations.jsonl",
+   "sha256": "4c490c4831a7040b133bf19f109965a330a4c2d559942dba722e985f6b552d16",
+   "bytes": 379279,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:30Z"
+  },
+  {
+   "path": "synth/H5/p71/conversations.jsonl",
+   "sha256": "30a211c4c30b3979d7629aab097791b955763ab068ea2c76eff028f279bd7048",
+   "bytes": 577281,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p72/conversations.jsonl",
+   "sha256": "79374329afe98f236f343d81b814a2002293e7d7ce9beaa218737d76073d5dc2",
+   "bytes": 580095,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p73/conversations.jsonl",
+   "sha256": "f9b9e7448f2ae1e6f5d06bc66e2e06ce3012201957e5643c9e5cf692716aad1d",
+   "bytes": 557082,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p74/conversations.jsonl",
+   "sha256": "59f3df6d9a9a569eee17c3f4bbec030350451ce913eeadc78f796cdbdd69ded3",
+   "bytes": 356118,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p75/conversations.jsonl",
+   "sha256": "73f0be0d8890f60022af1fccc5af1d6b82b01bfbb86ebc2feb101b5f651a8138",
+   "bytes": 668339,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p76/conversations.jsonl",
+   "sha256": "6e1d8fe4a067518c835cc30bdea4770d18d37276b2839ed928e3fa5d5582ad2d",
+   "bytes": 557728,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p77/conversations.jsonl",
+   "sha256": "ac03193c1d543e072252b2b6dd4bcfa61decc1a166d347d4045e95083ff60b39",
+   "bytes": 469249,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p78/conversations.jsonl",
+   "sha256": "d0519f8ad51bb9c436a8e9f025d726585980ca6c579cfd84904d377dc373eea0",
+   "bytes": 610983,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p79/conversations.jsonl",
+   "sha256": "bf9590a182bc47723c9367f20c488aa3a9008e2e90d90554f7d2c0ba66f98c51",
+   "bytes": 359022,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p80/conversations.jsonl",
+   "sha256": "cb5934cb11e16009b0ce8b54afb299b425784684597644e17e19e5e5f9bc91ca",
+   "bytes": 485977,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p81/conversations.jsonl",
+   "sha256": "dc51ea0a5074825af08dc8ed5fe330f7d5e1d36ce1fca1ea42089e30069e7054",
+   "bytes": 349823,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p82/conversations.jsonl",
+   "sha256": "17ef5e1032e457233120f33de505a5c653c24cc8c57454bb8dcf2b4519807a95",
+   "bytes": 626160,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p83/conversations.jsonl",
+   "sha256": "edcd14cd37d2f534e0111cabfd55b6e4acd9fd8470187ec2263aa5e8640759fe",
+   "bytes": 350118,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p84/conversations.jsonl",
+   "sha256": "6df877c8f3e46c1b344524f84097433598e0c1b2d094ca5b8cdd2164d5e96676",
+   "bytes": 600243,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:31Z"
+  },
+  {
+   "path": "synth/H5/p85/conversations.jsonl",
+   "sha256": "6d60b2e7fb7759a8fb15bbdeec2fdc7c1fae8298497935addea086df241348b5",
+   "bytes": 377411,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p86/conversations.jsonl",
+   "sha256": "181d96f09f754f3437e83f44ba96a6ef0c85add29426ce8feabca862172634dd",
+   "bytes": 461085,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p87/conversations.jsonl",
+   "sha256": "b8a81aa738565c498952dc37137c7b5004dcd556e36068785b28253135b61ce2",
+   "bytes": 586846,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p88/conversations.jsonl",
+   "sha256": "cc5c6a0c5c5a973ba3155efa090ba2719e120632855740bc65fe2d0d0d94cfeb",
+   "bytes": 623346,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p89/conversations.jsonl",
+   "sha256": "d6fde82615c81ef66fa49aa3a7f3645cdeda029577097764b4d68416290fd464",
+   "bytes": 612092,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p90/conversations.jsonl",
+   "sha256": "5df79a7b49db3e5aa3cfd6dbd5349664dc88fc9990df63d5e7b057f0eac5dca0",
+   "bytes": 541731,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p91/conversations.jsonl",
+   "sha256": "30d0417d82d4c88f4fe8150ca139292c192bf1eddacac5b3beeb2a1550b407a8",
+   "bytes": 379005,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p92/conversations.jsonl",
+   "sha256": "97a0b27217ed69f174a7f68e08926947e048aa76fee566794072fbf8427b02b3",
+   "bytes": 587090,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p93/conversations.jsonl",
+   "sha256": "fe5a947213b12d1f7f7767055eeb72de4bf071826466c7fdd5362645142637ff",
+   "bytes": 557667,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p94/conversations.jsonl",
+   "sha256": "bd628514ad21a834122f07d4aea004f50b65971c68c9d84404ea00fe06429c2e",
+   "bytes": 580724,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p95/conversations.jsonl",
+   "sha256": "c2da764384998e50b926615c5fa6478dc3fda07c2cd7035d74d76ed6295367e4",
+   "bytes": 473586,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p96/conversations.jsonl",
+   "sha256": "5f52edc9e6226c64fbd0be12f728f0612bf1a6ed68afe848e5091c5d1f12d50d",
+   "bytes": 474380,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p97/conversations.jsonl",
+   "sha256": "bfbf12f1af8ed3198eea02118a5d93a05078a216ec6dafc9b61e9afb802526b7",
+   "bytes": 458205,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p98/conversations.jsonl",
+   "sha256": "44786a3554813bed7e25fb010f76192cea0fa37ac49097d7ba7a04fc9f8764fe",
+   "bytes": 526418,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:32Z"
+  },
+  {
+   "path": "synth/H5/p99/conversations.jsonl",
+   "sha256": "b23c625df4c7f1b522ba3121ced9ebdbbc1b47857e16276ea6f6c19740477b87",
+   "bytes": 495354,
+   "lines": 80,
+   "modified": "2026-11-29T10:03:33Z"
+  },
+  {
+   "path": "synth/H5/manifest.json",
+   "sha256": "0429b705d3133d36be4e2505b1436f3a096a2b782891ff3da900911fc40b21bf",
+   "bytes": 62332,
+   "lines": null,
+   "modified": "2026-11-29T10:03:33Z"
+  }
+ ],
  "synth/scale-L": [
   {
    "path": "synth/scale-L/results/spur_spur-gemma4/rows-spur_spur-gemma4.jsonl",
@@ -5848,6 +7999,13 @@
    "bytes": 1051936,
    "lines": 7060,
    "modified": "2026-11-28T22:02:43Z"
+  },
+  {
+   "path": "real/graded-anchored.jsonl",
+   "sha256": "ef9cc06ad5d1e4f8a3ccc94c72a02945ee44654d4b55cedbef44f7b09ce606f3",
+   "bytes": 99403,
+   "lines": 827,
+   "modified": "2026-11-29T08:56:14Z"
   },
   {
    "path": "real/graded-llama-anchored-gemma.jsonl",

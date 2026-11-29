@@ -1,37 +1,50 @@
 {
  "S": {
-  "rows": 86505,
-  "rescored_identical": 86505,
-  "share": 1.0
+  "rows": 88255,
+  "rescored_identical": 88255,
+  "share": 1.0,
+  "regraded_by_judges": 327
  },
  "H": {
   "rows": 24022,
   "rescored_identical": 24022,
-  "share": 1.0
+  "share": 1.0,
+  "regraded_by_judges": 0
  },
  "H2": {
   "rows": 31176,
   "rescored_identical": 31176,
-  "share": 1.0
+  "share": 1.0,
+  "regraded_by_judges": 0
  },
  "H3": {
   "rows": 32977,
   "rescored_identical": 32977,
-  "share": 1.0
+  "share": 1.0,
+  "regraded_by_judges": 525
  },
  "H4": {
-  "rows": 55252,
-  "rescored_identical": 55252,
-  "share": 1.0
+  "rows": 95964,
+  "rescored_identical": 95964,
+  "share": 1.0,
+  "regraded_by_judges": 2129
+ },
+ "H5": {
+  "rows": 37817,
+  "rescored_identical": 37817,
+  "share": 1.0,
+  "regraded_by_judges": 880
  },
  "scale-L": {
   "rows": 7206,
   "rescored_identical": 7206,
-  "share": 1.0
+  "share": 1.0,
+  "regraded_by_judges": 0
  },
  "scale-XL": {
   "rows": 3838,
   "rescored_identical": 3838,
-  "share": 1.0
+  "share": 1.0,
+  "regraded_by_judges": 0
  }
 }

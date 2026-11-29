@@ -70,11 +70,15 @@ def main() -> int:
                 and qs[r["qid"]]["type"] != "abstain"]
         batches = [todo[i:i + a.batch] for i in range(0, len(todo), a.batch)]
         votes = {i: [] for i in todo}
-        for j in judges:
-            def job(batch, j=j):
+
+        def run_judge(j):   # the judges run side by side, each with its own pool
+            def job(batch):
                 return batch, judge(j, [(qs[rows[i]["qid"]], rows[i]["answer"]) for i in batch])
             with ThreadPoolExecutor(a.workers) as ex:
-                for batch, g in ex.map(job, batches):
+                return list(ex.map(job, batches))
+        with ThreadPoolExecutor(len(judges)) as jx:
+            for results in jx.map(run_judge, judges):
+                for batch, g in results:
                     for k, i in enumerate(batch):
                         votes[i].append(g[k])
         n = 0

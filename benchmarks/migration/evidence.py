@@ -31,7 +31,7 @@ import pipeline as P  # noqa: E402
 import score as S  # noqa: E402
 
 R = Path.home() / ".ctxport" / "research"
-SETS = ["S", "H", "H2", "H3", "H4", "scale-L", "scale-XL"]
+SETS = ["S", "H", "H2", "H3", "H4", "H5", "scale-L", "scale-XL"]
 
 
 def sha(p: Path) -> str:
@@ -105,16 +105,21 @@ def rescore() -> dict:
         if not d.exists():
             continue
         bank = {q["id"]: q for q in S.load_questions(d)}
-        n = same = 0
+        n = same = rescued = 0
         for f in d.glob("results/*/rows-*.jsonl"):
+            if f.name.endswith(".rescued.jsonl"):   # derived copy: count its re-gradings, do not re-score it twice
+                rescued += sum(bool(json.loads(x).get("rescued")) for x in open(f, encoding="utf-8"))
+                continue
             for line in open(f, encoding="utf-8"):
                 r = json.loads(line)
                 q = bank.get(r["qid"])
                 if q is None:
                     continue
                 n += 1
+                # re-graded files (rescue.py) keep the rule verdict in correct_rule; compare the rule scorer with that
                 same += P.judge(q, r["answer"])["correct"] == r["correct"]
-        out[s] = {"rows": n, "rescored_identical": same, "share": round(same / n, 6) if n else None}
+        out[s] = {"rows": n, "rescored_identical": same, "share": round(same / n, 6) if n else None,
+                  "regraded_by_judges": rescued}
     return out
 
 
