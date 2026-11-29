@@ -13,9 +13,12 @@ questions of their own in the labeling page as a second, extraction-independent 
 """
 from __future__ import annotations
 
+import os
+os.environ.setdefault("SPUR_OWN_ONLY", "1")   # real data: only the author's own SPUR keys
 import argparse
 import hashlib
 import json
+import os
 import random
 import re
 import sys
@@ -270,6 +273,22 @@ def cmd_contexts(a) -> None:
     print({k: len(v) for k, v in ctx.items()})
 
 
+TAG = os.environ.get("MIGRATION_REAL_TAG", "")      # e.g. "anchored": separate answers/graded files
+ANCHOR = "anchored" in TAG                           # questions carry the year they are about
+
+
+def rf(name: str) -> Path:
+    return OUT / (name.replace(".jsonl", f"-{TAG}.jsonl") if TAG else name)
+
+
+def anchor(q: str, year) -> str:
+    """'我平时人在哪个城市？' about 2025 -> '（2025 年时）我平时人在哪个城市？'. Without the year a reader that gives today's
+    value was graded wrong against the value at the time (found in the human audit of the judge)."""
+    if not year or year == "?":
+        return q
+    return f"（{year} 年时）" + re.sub(r"现在|目前", "当时", q)
+
+
 def _gold() -> list:
     f = OUT / "gold.json"
     items = json.loads(f.read_text(encoding="utf-8")) if f.exists() else json.loads(
@@ -279,7 +298,8 @@ def _gold() -> list:
         if it.get("status") == "drop":
             continue
         q = {"id": it["id"], "year": it.get("year"), "source": it.get("source", "message"),
-             "question": it["question"], "answer": it["answer"], "current": it.get("current"),
+             "question": anchor(it["question"], it.get("year")) if ANCHOR else it["question"],
+             "answer": it["answer"], "current": it.get("current"),
              "labeled": bool(it.get("status"))}
         out.append(q)
     return out
@@ -289,7 +309,7 @@ def cmd_read(a) -> None:
     d = json.loads((OUT / "contexts.json").read_text(encoding="utf-8"))
     bank = _gold()
     qs = [{"id": q["id"], "question": {"zh": q["question"]}} for q in bank]
-    rows_f = OUT / "answers.jsonl"
+    rows_f = rf("answers.jsonl")
     done = set()
     if rows_f.exists():
         done = {(r["method"], r["reader"]) for r in map(json.loads, open(rows_f, encoding="utf-8"))}
@@ -321,8 +341,8 @@ different value). Return ONLY JSON {"grades": {"<id>": "correct|abstain|wrong"}}
 
 def cmd_judge(a) -> None:
     bank = {q["id"]: q for q in _gold()}
-    rows = [r for r in map(json.loads, open(OUT / "answers.jsonl", encoding="utf-8")) if r["qid"] in bank]
-    out_f = OUT / "graded.jsonl"
+    rows = [r for r in map(json.loads, open(rf("answers.jsonl"), encoding="utf-8")) if r["qid"] in bank]
+    out_f = rf(f"graded-{a.suffix}.jsonl" if a.suffix else "graded.jsonl")
     graded = {}
     if out_f.exists():
         for r in map(json.loads, open(out_f, encoding="utf-8")):
@@ -352,9 +372,46 @@ def cmd_judge(a) -> None:
     print(f"graded {len(todo)} new answers")
 
 
+def cmd_ensemble(a) -> None:
+    """Majority vote of several judges (graded-<judge>[-tag].jsonl) into graded[-tag].jsonl, with agreement stats."""
+    import itertools
+    from collections import Counter
+    per = {}
+    for j in a.judges.split(","):
+        per[j] = {(r["method"], r["reader"], r["qid"]): r for r in map(json.loads, open(rf(f"graded-{j}.jsonl"),
+                                                                                       encoding="utf-8"))
+                  if r.get("grade") in ("correct", "wrong", "abstain")}
+    keys = set.intersection(*(set(v) for v in per.values()))
+    out = []
+    for k in sorted(keys):
+        votes = Counter(per[j][k]["grade"] for j in per)
+        g, n = votes.most_common(1)[0]
+        out.append(dict(per[next(iter(per))][k], grade=g if n * 2 > len(per) else "wrong",
+                        votes=dict(votes)))
+    with open(rf("graded.jsonl"), "w", encoding="utf-8") as fh:
+        for r in out:
+            fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+    def kappa(x, y):
+        n = len(x)
+        po = sum(i == j for i, j in zip(x, y)) / n
+        cx, cy = Counter(x), Counter(y)
+        pe = sum(cx[c] * cy[c] for c in set(cx) | set(cy)) / n / n
+        return po, (po - pe) / (1 - pe) if pe < 1 else 1.0
+    ks = sorted(keys)
+    nonabs = [k for k in ks if any(per[j][k]["grade"] != "abstain" for j in per)]
+    stats = {"items": len(ks), "unanimous": sum(len({per[j][k]["grade"] for j in per}) == 1 for k in ks) / len(ks)}
+    for x, y in itertools.combinations(per, 2):
+        for name, sub in (("all", ks), ("non_abstain", nonabs)):
+            po, kp = kappa([per[x][k]["grade"] == "correct" for k in sub], [per[y][k]["grade"] == "correct" for k in sub])
+            stats[f"{x}~{y}:{name}"] = {"agree": round(po, 3), "kappa": round(kp, 3)}
+    print(json.dumps(stats, ensure_ascii=False, indent=1))
+    (OUT / f"judge-agreement{'-' + TAG if TAG else ''}.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
+
+
 def cmd_report(a) -> None:
     bank = {q["id"]: q for q in _gold()}
-    rows = [r for r in map(json.loads, open(OUT / "graded.jsonl", encoding="utf-8")) if r["qid"] in bank]
+    rows = [r for r in map(json.loads, open(rf("graded.jsonl"), encoding="utf-8")) if r["qid"] in bank]
     if a.labeled_only:
         rows = [r for r in rows if bank[r["qid"]]["labeled"]]
     d = json.loads((OUT / "contexts.json").read_text(encoding="utf-8"))
@@ -408,10 +465,13 @@ def main(argv=None) -> int:
     r.add_argument("--workers", type=int, default=3)
     j = sub.add_parser("judge")
     j.add_argument("--model", default="claude:haiku")
+    j.add_argument("--suffix", default="", help="write graded-<suffix>.jsonl (one file per judge, for ensemble)")
+    e = sub.add_parser("ensemble")
+    e.add_argument("--judges", required=True, help="comma list of judge suffixes")
     rp = sub.add_parser("report")
     rp.add_argument("--labeled-only", action="store_true")
     a = ap.parse_args(argv)
-    {"bank": cmd_bank, "label": cmd_label, "contexts": cmd_contexts, "read": cmd_read, "judge": cmd_judge,
+    {"bank": cmd_bank, "label": cmd_label, "contexts": cmd_contexts, "read": cmd_read, "judge": cmd_judge, "ensemble": cmd_ensemble,
      "report": cmd_report}[a.cmd](a)
     return 0
 

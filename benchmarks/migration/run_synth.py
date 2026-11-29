@@ -62,6 +62,155 @@ def contexts_for(p: P.Persona, extractor: str, out: Path, rolling: bool) -> dict
     return d
 
 
+V2_BUDGETS = (1400, 4000)
+
+
+def add_v2(p: P.Persona, extractor: str, out: Path) -> dict:
+    """Improved CHMD on top of a finished contexts file: v2 extraction (facts mentioned in passing) and the
+    coverage-first dense writer. chmd-dense = v1 cards + dense writer, chmd2-write = v2 cards + old writer,
+    chmd2-dense = both, so each change is measured on its own."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v2"):
+        return d
+    cost = d["cost"]
+
+    def counter():
+        return {"input": 0, "output": 0, "calls": 0}
+
+    cost["l1_v2"] = counter()
+    cards2 = P.build_cards(p, extractor, log=cost["l1_v2"], version="v2")
+    cost["l2_merge_v2"] = counter()
+    canon2 = P.canonical(cards2, merger=extractor, log=cost["l2_merge_v2"])
+    canon1 = P.canonical(P.build_cards(p, extractor), merger=extractor)   # cached
+    ctx = d["contexts"]
+    ctx["chmd2-llm@inf"], _ = P.render(canon2, None, True)
+    for b in V2_BUDGETS:
+        for name, canon, fn in (("chmd-dense", canon1, P.chmd_dense), ("chmd2-write", canon2, P.chmd_write),
+                                ("chmd2-dense", canon2, P.chmd_dense)):
+            cost[f"{name}@{b}"] = counter()
+            ctx[f"{name}@{b}"] = fn(canon, b, extractor, log=cost[f"{name}@{b}"])
+    d["facts"]["l1_v2"] = sum(len(cd["facts"]) for cd in cards2.values())
+    d["facts"]["l2_llm_v2"] = len(canon2)
+    d["_v2"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v3(p: P.Persona, extractor: str, out: Path) -> dict:
+    """v3: recall pass on top of v2 extraction, and the budget-filling dense writer.
+    chmd2-fill = v2 cards + filling writer; chmd3-dense = v3 cards + dense writer; chmd3-fill = both."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v3"):
+        return d
+    cost = d["cost"]
+
+    def counter():
+        return {"input": 0, "output": 0, "calls": 0}
+
+    cost["l1_v3"] = counter()
+    cards3 = P.recall_cards(p, extractor, log=cost["l1_v3"])
+    canon3 = P.canonical(cards3, merger=extractor)
+    canon2 = P.canonical(P.build_cards(p, extractor, version="v2"), merger=extractor)
+    ctx = d["contexts"]
+    ctx["chmd3-llm@inf"], _ = P.render(canon3, None, True)
+    for b in V2_BUDGETS:
+        for name, canon, fn in (("chmd2-fill", canon2, P.chmd_dense2), ("chmd3-dense", canon3, P.chmd_dense),
+                                ("chmd3-fill", canon3, P.chmd_dense2)):
+            cost[f"{name}@{b}"] = counter()
+            ctx[f"{name}@{b}"] = fn(canon, b, extractor, log=cost[f"{name}@{b}"])
+    d["facts"]["l1_v3"] = sum(len(cd["facts"]) for cd in cards3.values())
+    d["facts"]["l2_llm_v3"] = len(canon3)
+    d["_v3"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v4(p: P.Persona, extractor: str, out: Path) -> dict:
+    """v4: slot writer on v3 facts (chmd3-slots) and on v2 facts (chmd2-slots, to see the writer alone)."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v4"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    canon2 = P.canonical(P.build_cards(p, extractor, version="v2"), merger=extractor)
+    for b in V2_BUDGETS:
+        for name, canon, fn in (("chmd3-slots", canon3, P.chmd_slots), ("chmd2-slots", canon2, P.chmd_slots),
+                                ("chmd3-slotfill", canon3, P.chmd_slots2)):
+            d["cost"][f"{name}@{b}"] = {"input": 0, "output": 0, "calls": 0}
+            d["contexts"][f"{name}@{b}"] = fn(canon, b, extractor, log=d["cost"][f"{name}@{b}"])
+    d["_v4"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v5(p: P.Persona, extractor: str, out: Path) -> dict:
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v5"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    for b in V2_BUDGETS:
+        d["cost"][f"chmd5@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"chmd5@{b}"] = P.chmd_slots5(canon3, b, extractor, log=d["cost"][f"chmd5@{b}"])
+    d["_v5"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v6(p: P.Persona, extractor: str, out: Path) -> dict:
+    """v6 = v5 with the detail guard in the L2 merge (members whose specifics the merge dropped stay separate)."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v6"):
+        return d
+    canon6 = P.canonical(P.recall_cards(p, extractor), merger=extractor, guard=True)
+    d["contexts"]["chmd6-llm@inf"], _ = P.render(canon6, None, True)
+    for b in V2_BUDGETS:
+        d["cost"][f"chmd6@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"chmd6@{b}"] = P.chmd_slots5(canon6, b, extractor, log=d["cost"][f"chmd6@{b}"])
+    d["facts"]["l2_llm_v6"] = len(canon6)
+    d["_v6"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v7(p: P.Persona, extractor: str, out: Path) -> dict:
+    """v7 = v6 on verified facts (each L1 fact checked against its conversation)."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v7"):
+        return d
+    d["cost"]["l1_v7"] = {"input": 0, "output": 0, "calls": 0}
+    cards7 = P.verify_cards(p, extractor, log=d["cost"]["l1_v7"])
+    canon7 = P.canonical(cards7, merger=extractor, guard=True)
+    d["contexts"]["chmd7-llm@inf"], _ = P.render(canon7, None, True)
+    for b in V2_BUDGETS:
+        d["cost"][f"chmd7@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"chmd7@{b}"] = P.chmd_slots5(canon7, b, extractor, log=d["cost"][f"chmd7@{b}"])
+    d["facts"]["l1_v7"] = sum(len(c["facts"]) for c in cards7.values())
+    d["facts"]["l2_llm_v7"] = len(canon7)
+    d["_v7"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v8(p: P.Persona, extractor: str, out: Path) -> dict:
+    """v8 = verified + guarded facts (as v7), grounded slot writer with a line-by-line audit."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v8"):
+        return d
+    canon7 = P.canonical(P.verify_cards(p, extractor), merger=extractor, guard=True)
+    for b in V2_BUDGETS:
+        d["cost"][f"chmd8@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"chmd8@{b}"] = P.chmd_grounded(canon7, b, extractor, log=d["cost"][f"chmd8@{b}"])
+    d["_v8"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
 def read_persona(p: P.Persona, d: dict, reader: str, methods: list) -> list:
     rows = []
     for m in methods:
@@ -76,7 +225,11 @@ def read_persona(p: P.Persona, d: dict, reader: str, methods: list) -> list:
             ans = P.read(reader, d["contexts"][m], p.questions)
             zs = None
         base = m.split("@")[0]
-        inf = (d["contexts"].get("chmd-llm@inf") if base == "chmd-write" else d["contexts"].get(f"{base}@inf")
+        inf = (d["contexts"].get("chmd-llm@inf") if base in ("chmd-write", "chmd-dense") else
+               d["contexts"].get("chmd2-llm@inf") if base.startswith("chmd2") else
+               d["contexts"].get("chmd3-llm@inf") if base.startswith(("chmd3", "chmd5")) else
+               d["contexts"].get("chmd6-llm@inf") if base.startswith("chmd6") else
+               d["contexts"].get("chmd7-llm@inf") if base.startswith(("chmd7", "chmd8")) else d["contexts"].get(f"{base}@inf")
                if base.startswith("chmd") else d["contexts"].get(f"{base}@4000"))
         for q in p.questions:
             z = zs[q["id"]] if zs is not None else d["contexts"][m]
@@ -98,6 +251,13 @@ def main(argv=None) -> int:
     ap.add_argument("--methods", default="")
     ap.add_argument("--stage", default="all", choices=["all", "contexts", "read"])
     ap.add_argument("--rolling", action="store_true")
+    ap.add_argument("--v2", action="store_true", help="add the improved CHMD variants to finished contexts")
+    ap.add_argument("--v3", action="store_true", help="add the recall-pass / budget-filling variants")
+    ap.add_argument("--v4", action="store_true", help="add the slot-writer variants")
+    ap.add_argument("--v5", action="store_true", help="add chmd5 (slots, no empty slots, fill)")
+    ap.add_argument("--v6", action="store_true", help="add chmd6 (chmd5 + detail guard in the L2 merge)")
+    ap.add_argument("--v7", action="store_true", help="add chmd7 (chmd6 on verified L1 facts)")
+    ap.add_argument("--v8", action="store_true", help="add chmd8 (grounded, audited slot writer)")
     ap.add_argument("--workers", type=int, default=3, help="personas in parallel")
     a = ap.parse_args(argv)
     out = a.data / "results" / P._tag(a.extractor)
@@ -108,20 +268,53 @@ def main(argv=None) -> int:
         pdirs = [x for x in pdirs if x.name in keep]
 
     def ctx_job(pd):
+        try:
+            return _ctx_job(pd)
+        except Exception as e:  # noqa: BLE001 - skip this persona; a rerun resumes from the cache
+            print(f"[ctx] {pd.name} FAILED {str(e)[:120]}", flush=True)
+            return None
+
+    def _ctx_job(pd):
         p = P.Persona(pd)
         d = contexts_for(p, a.extractor, out, a.rolling)
+        if a.v2:
+            d = add_v2(p, a.extractor, out)
+        if a.v3:
+            d = add_v3(p, a.extractor, out)
+        if a.v4:
+            d = add_v4(p, a.extractor, out)
+        if a.v5:
+            d = add_v5(p, a.extractor, out)
+        if a.v6:
+            d = add_v6(p, a.extractor, out)
+        if a.v7:
+            d = add_v7(p, a.extractor, out)
+        if a.v8:
+            d = add_v8(p, a.extractor, out)
         print(f"[ctx] {p.id} l1={d['facts']['l1']} l2={d['facts']['l2_det']}/{d['facts']['l2_llm']}", flush=True)
         return p, d
 
     if a.stage in ("all", "contexts"):
         with ThreadPoolExecutor(a.workers) as ex:
-            done = list(ex.map(ctx_job, pdirs))
-        with open(out / "cost.jsonl", "w", encoding="utf-8") as fh:
+            done = [x for x in ex.map(ctx_job, pdirs) if x is not None]
+        # merge with earlier runs: a run over a subset of personas (--personas) must not drop the others' costs
+        cf = out / "cost.jsonl"
+        keep = {p.id for p, _ in done}
+        prev = [ln for ln in open(cf, encoding="utf-8") if json.loads(ln)["persona"] not in keep] if cf.exists() else []
+        with open(cf, "w", encoding="utf-8") as fh:
+            fh.writelines(prev)
             for p, d in done:
                 fh.write(json.dumps({"persona": p.id, "cost": d["cost"], "facts": d["facts"]}) + "\n")
     if a.stage in ("all", "read"):
         for reader in a.readers.split(","):
             def job(pd):
+                try:
+                    return _job(pd)
+                except Exception as e:  # noqa: BLE001
+                    print(f"[read] {reader} {pd.name} FAILED {str(e)[:120]}", flush=True)
+                    return []
+
+            def _job(pd):
                 p = P.Persona(pd)
                 d = json.loads((out / "contexts" / f"{p.id}.json").read_text(encoding="utf-8"))
                 methods = a.methods.split(",") if a.methods else (

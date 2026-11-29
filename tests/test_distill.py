@@ -84,9 +84,10 @@ def test_full_coverage_even_when_the_model_drops_things(store):
 
 
 def test_cards_are_cached(store):
-    D.run(store, FakeModel())
+    # recall=False: this test counts extraction calls; the recall pass (on by default) is tested on its own
+    D.run(store, FakeModel(), recall=False)
     m2 = FakeModel()
-    log = D.run(store, m2, polish=False)["log"]
+    log = D.run(store, m2, polish=False, recall=False)["log"]
     assert log["cards_cached"] == 3 and log["cards_new"] == 0 and m2.calls == []
     # a changed conversation is re-read
     c = store.get_conversation("test:c2")
@@ -94,7 +95,7 @@ def test_cards_are_cached(store):
     store.upsert_conversation(c, force=True)
     store.commit()
     m3 = FakeModel()
-    log = D.run(store, m3, polish=False)["log"]
+    log = D.run(store, m3, polish=False, recall=False)["log"]
     assert log["cards_new"] == 1 and log["cards_cached"] == 2
     assert D.estimate(store)["conversations"] == 0
 
@@ -572,3 +573,26 @@ def test_mcp_search_memory(store, tmp_path, monkeypatch):
     assert "Likes green tea" in hit and "Direct fact" not in hit
     assert "No facts" in mcp_server.search_memory("zzzz")
     assert "Direct fact" in mcp_server.get_user_memory()
+
+
+def test_recall_pass_adds_missed_facts_once_and_persists_them(store):
+    D.run(store, FakeModel())                       # first pass: cards are cached
+    db = D.open_cache()
+    cards = {r["conversation_id"]: json.loads(r["card"]) for r in db.execute("SELECT * FROM cards")}
+    db.close()
+    calls = []
+
+    def chat(system, user):
+        calls.append(user)
+        n = user.count("=== C")
+        return json.dumps({"cards": [{"id": f"C{k}", "facts": [{"text": f"The user's sister Iris is a pharmacist {k}",
+                                                               "category": "identity", "durable": True}]}
+                                     for k in range(1, n + 1)]})
+
+    added = D.recall_pass(store, cards, chat)
+    assert added == len(cards) and calls and "ALREADY EXTRACTED" in calls[0]
+    assert D.recall_pass(store, cards, chat) == 0   # each card is done once
+    db = D.open_cache()
+    saved = [json.loads(r["card"]) for r in db.execute("SELECT card FROM cards")]
+    db.close()
+    assert all(c.get("recalled") and any("pharmacist" in f["text"] for f in c["facts"]) for c in saved)

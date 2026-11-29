@@ -3,6 +3,8 @@
     backends: claude:<model>   Claude Code CLI (`claude -p`), no tools, no settings, no MCP, strict system prompt
               codex:<model>    Codex CLI (`codex exec`), read-only sandbox, --ignore-user-config, ephemeral
               ollama:<model>   local Ollama HTTP API (no account, nothing leaves the machine)
+              spur:<model>     OpenAI-compatible API at ai.spuric.com (key: $SPUR_API_KEY or ~/.ctxport/research/spur.key);
+                               synthetic personas only, never the real-data study
 
 Every call runs from a fresh empty temp directory outside any git repository, so no project instructions are
 picked up. The system prompt tells the model to ignore any client-supplied account / environment metadata (see
@@ -18,6 +20,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Optional
@@ -118,7 +121,39 @@ def _ollama(model: str, system: str, prompt: str, timeout: int) -> tuple:
     return text.strip(), {"input": int(d.get("prompt_eval_count") or 0), "output": int(d.get("eval_count") or 0)}
 
 
-BACKENDS = {"claude": _claude, "codex": _codex, "ollama": _ollama}
+def _spur(model: str, system: str, prompt: str, timeout: int) -> tuple:
+    research = Path.home() / ".ctxport" / "research"
+    keys = [os.environ["SPUR_API_KEY"]] if os.environ.get("SPUR_API_KEY") else [
+        f.read_text().strip() for f in sorted(research.glob("spur*.key"))]
+    # friend-spur*.key are pinned to spur-glm-5-3 (they answer every request with GLM), so they are only used for
+    # GLM calls, and never for the author's real data (realdata.py / real_product.py set SPUR_OWN_ONLY).
+    if model == "spur-glm-5-3" and not os.environ.get("SPUR_OWN_ONLY") and not os.environ.get("SPUR_API_KEY"):
+        keys += [f.read_text().strip() for f in sorted(research.glob("friend-spur*.key"))]
+    key = keys[int.from_bytes(os.urandom(2), "big") % len(keys)]   # spread load over the keys
+    body = {"model": model, "temperature": 0, "max_tokens": 16000,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+    req = urllib.request.Request("https://ai.spuric.com/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            d = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", "replace")[:300]
+        raise RuntimeError(f"HTTP {e.code}: {body} (prompt {len(prompt)} chars)") from None
+    if d.get("model") and d["model"] != model:   # a key pinned to another model silently swaps it: never accept
+        raise RuntimeError(f"asked for {model}, served by {d['model']}")
+    text = ((d.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
+    if "</think>" in text:
+        text = text.split("</think>", 1)[1]
+    u = d.get("usage") or {}
+    # provider receipt (request id, server timestamp, serving model): lets the cache be checked against SPUR's bill
+    return text.strip(), {"input": int(u.get("prompt_tokens") or 0), "output": int(u.get("completion_tokens") or 0),
+                          "receipt": {"id": d.get("id"), "created": d.get("created"), "model": d.get("model"),
+                                      "fingerprint": d.get("system_fingerprint"),
+                                      "cost_uusd": d.get("x_spur_cost_uusd")}}
+
+
+BACKENDS = {"claude": _claude, "codex": _codex, "ollama": _ollama, "spur": _spur}
 
 
 def call(backend: str, prompt: str, system: str = STRICT, timeout: int = 900, retries: int = 2,
@@ -133,6 +168,8 @@ def call(backend: str, prompt: str, system: str = STRICT, timeout: int = 900, re
         d["cached"] = True
         return d
     err: Optional[Exception] = None
+    if family == "spur":
+        retries = max(retries, 6)   # shared hosted endpoint: 502/504 under load are transient
     for attempt in range(retries + 1):
         t0 = time.time()
         try:

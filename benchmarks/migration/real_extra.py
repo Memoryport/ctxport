@@ -170,7 +170,7 @@ def cmd_split_report(a) -> None:
 
 
 def out_f():
-    return RD.OUT / "graded.jsonl"
+    return RD.rf("graded.jsonl")
 
 
 def main(argv=None) -> int:

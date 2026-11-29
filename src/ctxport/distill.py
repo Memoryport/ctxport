@@ -51,7 +51,13 @@ Rules for facts:
   assistant text is context only.
 - One atomic fact per item, specific (names, versions, dates when given), third person ("The user …" / "用户…"),
   in the language the user mainly writes in.
-- "durable": false for one-off task details that will not matter in a month.
+- Facts the user mentions IN PASSING while asking for something else count, often more than the task itself:
+  "my sister Iris just became a pharmacist, help me write her a card" -> "The user's sister Iris is a pharmacist".
+  Name the relation and the person. The same for places lived or visited, pets, allergies, instruments, languages,
+  devices, schools, employers, routines: record each mention, even a short one.
+- Only what is true of the user: skip hypotheticals, wishes, other people's plans and negated statements ("I'm not
+  allergic to X", "if I moved to Y").
+- "durable": false only for the task itself (what they asked the assistant to do this time), never for a personal fact.
 - Never include passwords, keys, ID/account numbers, exact addresses, or health, sexual or criminal information.
 - If there is nothing about the user, return "facts": [].
 """
@@ -380,8 +386,29 @@ def premerge(facts: list) -> tuple:
     return groups, covers
 
 
-def merge_facts(facts: list, chat: Optional[Callable], log: RunLog, batch: int = 120) -> list:
-    """L2 canonical facts [{id c…, text, category, covers[f…], sources, first, last, count}] covering every fact."""
+_KEY_STOP = {"the", "user", "user's", "users", "this", "that", "they", "their", "and", "for", "with", "has", "have",
+             "用户", "喜欢", "希望", "正在", "使用", "一个", "自己", "曾经", "现在", "以前"}
+_KEY = re.compile(r"[A-Z][\w'&.-]{1,}|\d[\d.,:/-]*|[\u4e00-\u9fff]{2,}|[a-z]{4,}")
+
+
+def _key_terms(text: str) -> set:
+    return {t.lower() for t in _KEY.findall(text) if t.lower() not in _KEY_STOP}
+
+
+def _lost_detail(member: str, merged: str) -> bool:
+    """True when the merged text no longer carries the member's specifics (names, numbers, places): a model merge
+    that rewrote "moved from Amsterdam to Wellington" as "has moved cities" lost the answer. On long synthetic
+    histories most facts missing from L2 had been extracted at L1 and lost this way."""
+    keys = _key_terms(member)
+    if not keys:
+        return False
+    low = merged.lower()
+    return sum(k in low for k in keys) / len(keys) < 0.5
+
+
+def merge_facts(facts: list, chat: Optional[Callable], log: RunLog, batch: int = 120, guard: bool = False) -> list:
+    """L2 canonical facts [{id c…, text, category, covers[f…], sources, first, last, count}] covering every fact.
+    guard=True: a member fact whose specifics the merged text dropped is kept as its own canonical fact."""
     t0 = time.time()
     by_id = {f["id"]: f for f in facts}
     groups, covers = premerge(facts)
@@ -413,6 +440,9 @@ def merge_facts(facts: list, chat: Optional[Callable], log: RunLog, batch: int =
                     text = " ".join(str(item.get("text") or "").split())
                     if not cov or not text or is_sensitive(text):
                         continue
+                    if guard:   # pull out members whose details the merged wording lost
+                        kept = [c for c in cov if not _lost_detail(ids[c]["text"], text)]
+                        cov = kept or cov[:1]
                     used.update(cov)
                     members = [ids[c] for c in cov]
                     out.append({"text": text, "category": cat,
@@ -637,6 +667,107 @@ def write_years(canon: list, max_chars: int, chat: Callable, log: Optional[RunLo
     return "\n\n".join(parts)[:max_chars], written
 
 
+SLOTS_PROMPT = """Below is a list of canonical facts about a user, each with the month it was last mentioned and how
+many times it came up (xN). Write the profile a NEW assistant will receive as its picture of who this user is.
+Hard limit: {budget} characters; use most of it. Fill these slots IN THIS ORDER, one line each, terse "slot: value",
+in the language most facts are in:
+Name | Lives (now; before, with months) | Grew up / hometown | Education | Job and employer (now; before) |
+Main project now (and its language/stack; earlier projects) | Family & friends (relation, name, their job/city) |
+Own pets | Allergies / diet | Sports & hobbies (now; before) | Favourite food | Languages spoken |
+Devices, OS, editor, main programming language (now; before) | How they want answers (style, language; now; before,
+with months) | Places travelled | Plans & goals | Other durable facts.
+Rules: only facts about the USER go in the user's slots; facts about other people go only under Family & friends
+with the person named. Where a value changed, ALWAYS keep the previous one with its month ("now Lyon (2026-02);
+before Oslo"). List every item of lists (all places, all languages). Things the user merely asked for help with (topics of
+one-off tasks) are not interests; leave them out unless room is left over. A slot with no supporting fact is LEFT OUT entirely: never
+write "none", "无", "not mentioned" or "unknown". Likes and favourites only when the user said so (cooking or asking about something is not a
+favourite). Never put
+contradicting facts in one line; prefer the one stated more often or more recently. Do not invent anything.
+Output only the profile lines."""
+SLOTS_FILL_PROMPT = """You are extending a profile of a user. Below: the CURRENT PROFILE ({used} of {budget} characters),
+then facts that are NOT in it yet. Rewrite the profile so it keeps everything it has AND adds as many of the missing
+facts as fit, in the same terse "slot: value; ..." style, merging into the lines where they belong. Keep previous
+values of things that changed, with months. Never write "none" or "unknown". Hard limit {budget} characters; aim
+for {target}+. Do not invent anything. Output only the profile lines."""
+_EMPTY_SLOT = re.compile(r"^\s*[-*]?\s*[^:：]{1,60}[:：]\s*((none|nothing|no|n/?a|unknown)( (specified|mentioned|stated|known"
+                         r"|listed|given))?|not (mentioned|specified|stated|known|listed|given)|无|没有|未提及|未知|不详"
+                         r"|未说明|未注明|暂无)?\s*[.。]?\s*$", re.I)
+
+
+def drop_empty_slots(text: str) -> str:
+    """Remove slot lines whose value is empty or a 'none' placeholder: a reader takes 'Allergies: none' as a claim
+    (synthetic benchmark: such lines made answers to unanswerable questions wrong)."""
+    return "\n".join(ln for ln in text.splitlines() if ln.strip() and not _EMPTY_SLOT.match(ln))
+
+
+def _trim_lines(text: str, room: int) -> str:
+    if len(text) <= room:
+        return text
+    cut = text[:room]
+    return cut[:cut.rfind("\n")] if "\n" in cut else cut
+
+
+def _fact_listing(canon: list, limit: int) -> list:
+    listing, used = [], 0
+    for c in sorted(canon, key=lambda c: -importance(c)):
+        ln = f"- [{_d(c.get('last'))}] (x{c.get('count', 1)}) {c['text']}"
+        if used + len(ln) > limit:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    return listing
+
+
+def write_slots(canon: list, max_chars: int, chat: Callable, log: Optional[RunLog] = None) -> str:
+    """Model-written "who the user is" block: fixed slots, previous values kept, other people fenced off, empty
+    slots left out; a second call fills the budget with facts the first draft left out. On a synthetic benchmark
+    this writer raised question-answering accuracy at 1,400 characters by 5-9 points over an LLM summary of the
+    same history. Returns "" when the model is unavailable."""
+    try:
+        draft = chat(SLOTS_PROMPT.format(budget=max_chars), "\n".join(_fact_listing(canon, YEAR_LISTING_CHARS)))
+    except Exception:
+        return ""
+    draft = drop_empty_slots(_trim_lines(draft.strip(), max_chars))
+    if not draft or is_sensitive(draft):
+        return ""
+    if len(draft) < 0.85 * max_chars:
+        low = draft.lower()
+
+        def covered(c):
+            words = [w for w in re.findall(r"[A-Za-z][A-Za-z'-]{3,}|[\u4e00-\u9fff]{2,}", c["text"])
+                     if w.lower() not in ("user", "user's")]
+            return bool(words) and sum(w.lower() in low for w in words) / len(words) >= 0.6
+        missing = [c for c in canon if not covered(c)]
+        if missing:
+            try:
+                more = chat(SLOTS_FILL_PROMPT.format(used=len(draft), budget=max_chars, target=int(0.9 * max_chars)),
+                            f"CURRENT PROFILE:\n<<<\n{draft}\n>>>\n\nMISSING FACTS:\n"
+                            + "\n".join(_fact_listing(missing, YEAR_LISTING_CHARS // 2)))
+                more = drop_empty_slots(_trim_lines(more.strip(), max_chars))
+                if len(more) > len(draft) and not is_sensitive(more):
+                    draft = more
+            except Exception:
+                pass
+    if log is not None:
+        log.coverage["slots_chars"] = len(draft)
+    return draft
+
+
+def write_profile(canon: list, max_chars: int, chat: Callable, log: Optional[RunLog] = None) -> str:
+    """Length-limited profile written by a model: the slot block first (who the user is now, with previous values),
+    then per-year history in the remaining room (keeps early years that an importance cut drops). Up to 2,000
+    characters it is the slot block alone."""
+    slot_room = max_chars if max_chars <= 2000 else max(1400, int(max_chars * 0.3))
+    slots = write_slots(canon, slot_room, chat, log)
+    if not slots:
+        return write_years(canon, max_chars, chat, log)[0]
+    rest = max_chars - len(slots) - 40
+    if max_chars <= 2000 or rest < 800:
+        return slots
+    years, _ = write_years(canon, rest, chat, log)
+    return (slots + "\n\n## History by year\n\n" + years)[:max_chars]
+
+
 def profile_file(size: str = "full") -> Path:
     """profile.md (full), profile.standard.md, profile.compact.md or profile.short.md (ChatGPT)."""
     name = {"compact": "profile.compact.md", "standard": "profile.standard.md", "short": "profile.short.md"}.get(size)
@@ -652,7 +783,8 @@ def out_dir() -> Path:
 
 def run(store: Store, client=None, platform: Optional[str] = None, limit: Optional[int] = None,
         polish: bool = True, progress: Optional[Callable[[str], None]] = None,
-        writer: Optional[Callable[[str, str], str]] = None) -> dict:
+        writer: Optional[Callable[[str, str], str]] = None, recall: bool = True,
+        merge_guard: bool = False) -> dict:
     """Full pipeline. `client` is an LLMClient (or anything with .chat(messages) and .model / .usage);
     None = only cached cards and deterministic L2/L3."""
     log = RunLog(model=getattr(client, "model", "") or "")
@@ -661,9 +793,12 @@ def run(store: Store, client=None, platform: Optional[str] = None, limit: Option
         def chat(system: str, user: str) -> str:
             return client.chat([{"role": "system", "content": system}, {"role": "user", "content": user}])
     cards = build_cards(store, chat, log.model, log, platform, limit, progress)
+    recall_chat = writer or chat
+    if recall and recall_chat is not None:
+        log.coverage["recall_added"] = recall_pass(store, cards, recall_chat, progress)
     facts = collect_facts(store, cards)
     log.facts_l1 = len(facts)
-    canon = merge_facts(facts, chat if polish else None, log)
+    canon = merge_facts(facts, chat if polish else None, log, guard=merge_guard)
     doc, sections = write_document(canon, chat if polish else None, log)
     full = strip_ids(doc)
     cov = coverage(doc, canon)
@@ -674,8 +809,8 @@ def run(store: Store, client=None, platform: Optional[str] = None, limit: Option
     rendered = {k: render_years(canon, n) for k, n in sizes.items()}
     if write is not None:
         if progress:
-            progress(f"writing per-year profiles ({', '.join(f'{k} {n}' for k, n in sizes.items())} chars)")
-        rendered = {k: (write_years(canon, n, write, log)[0], rendered[k][1]) for k, n in sizes.items()}
+            progress(f"writing profiles ({', '.join(f'{k} {n}' for k, n in sizes.items())} chars)")
+        rendered = {k: (write_profile(canon, n, write, log), rendered[k][1]) for k, n in sizes.items()}
     short, short_cov = rendered.pop("short")
     tiers = rendered
     log.coverage = {"full": round(cov, 4), "chatgpt_1400": round(short_cov, 4),
@@ -1297,7 +1432,13 @@ Rules:
   [报错：…] or […省略 N 字…]. For coding conversations record what the user was building or fixing and what
   skills or knowledge it shows (e.g. "用户在用 Python 写一个记账小程序"), not code details. For translation or
   polishing record only what kind of text it was and its purpose, if that says something about the user.
-- "durable": false for one-off task details that will not matter in a month.
+- Facts the user mentions IN PASSING while asking for something else count, often more than the task itself:
+  "my sister Iris just became a pharmacist, help me write her a card" -> "The user's sister Iris is a pharmacist".
+  Name the relation and the person. The same for places lived or visited, pets, allergies, instruments, languages,
+  devices, schools, employers, routines: record each mention, even a short one.
+- Only what is true of the user: skip hypotheticals, wishes, other people's plans and negated statements ("I'm not
+  allergic to X", "if I moved to Y").
+- "durable": false only for the task itself (what they asked the assistant to do this time), never for a personal fact.
 - Never include passwords, keys, ID/account numbers, exact addresses, or health, sexual or criminal information.
 """
 LEAN_GROUP_CHARS = 20000
@@ -1319,11 +1460,71 @@ def lean_groups(items: list) -> list:
     return groups
 
 
-def lean_prompt(group: list) -> str:
-    parts = [LEAN_PROMPT]
+def lean_prompt(group: list, template: Optional[str] = None) -> str:
+    parts = [template or LEAN_PROMPT]
     for k, (conv, text) in enumerate(group, 1):
         parts.append(f"\n=== C{k} ===\n{card_prompt(conv, text, 1, 1)}")
     return "\n".join(parts)
+
+
+RECALL_PROMPT = """Below are several conversations between the USER and an AI assistant, each starting with
+"=== C<k> ===", and after each one the facts about the user ALREADY extracted from it. Find facts about the USER
+that the conversation states but the list MISSES: things mentioned in passing (relatives and friends with their
+jobs, places lived or visited, pets, allergies, instruments, languages, devices, schools, employers), every item of a
+list ("I've been to X and Y"), previous values that changed ("I used to live in Z"), and stated preferences about
+how the assistant should answer. Skip hypotheticals, wishes, other people's plans and negated statements. Do not
+repeat facts already listed. Never include passwords, keys, ID/account numbers, exact addresses, or health, sexual
+or criminal information. Return ONLY JSON:
+{"cards": [{"id": "C1", "facts": [{"text": "...", "category": "identity|work|study|preference|project|tooling|goal|constraint|general", "durable": true}]}]}
+(an empty "facts" list when nothing is missing)."""
+
+
+def recall_pass(store: Store, cards: dict, chat: Callable, progress: Optional[Callable[[str], None]] = None) -> int:
+    """Second extraction pass over cached cards: for each group of conversations, the model sees what was already
+    extracted and adds what it missed. Each card is done once (marked "recalled"). On a synthetic benchmark this
+    halved the facts lost at extraction (17.7% -> 8.6% of answerable questions). Returns facts added."""
+    todo = []
+    for cid, card in cards.items():
+        if card.get("recalled"):
+            continue
+        conv = store.get_conversation(cid)
+        if conv is None:
+            continue
+        text = lean_input(conv)
+        if "USER:" in text:
+            todo.append((conv, text))
+    groups = lean_groups(todo)
+    added = 0
+    db = open_cache()
+    try:
+        for gi, group in enumerate(groups, 1):
+            if progress:
+                progress(f"recall pass: group {gi}/{len(groups)} ({len(group)} conversations)")
+            parts = [RECALL_PROMPT]
+            for k, (conv, text) in enumerate(group, 1):
+                have = "\n".join(f"  - {f['text']}" for f in cards[conv.id].get("facts", [])) or "  (none)"
+                parts.append(f"\n=== C{k} ===\n{card_prompt(conv, text, 1, 1)}\nALREADY EXTRACTED:\n{have}")
+            try:
+                raw = parse_json_object(chat(LEAN_SYSTEM, "\n".join(parts)))
+            except Exception as e:
+                if progress:
+                    progress(f"recall pass: group {gi} failed ({str(e)[:80]}); kept the first-pass facts")
+                if is_limit_error(str(e)):
+                    break
+                continue
+            by = {str(c.get("id")).strip().upper(): c for c in raw.get("cards") or [] if isinstance(c, dict)}
+            for k, (conv, _) in enumerate(group, 1):
+                extra = _clean_card({"facts": (by.get(f"C{k}") or {}).get("facts") or []})["facts"]
+                card = cards[conv.id]
+                card["facts"] = list(card.get("facts", [])) + extra
+                card["recalled"] = True
+                added += len(extra)
+                db.execute("UPDATE cards SET card=? WHERE conversation_id=?",
+                           (json.dumps(card, ensure_ascii=False), conv.id))
+            db.commit()
+    finally:
+        db.close()
+    return added
 
 
 def lean_pending(store: Store, platform: Optional[str] = None, limit: Optional[int] = None) -> dict:

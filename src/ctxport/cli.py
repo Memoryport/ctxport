@@ -649,7 +649,8 @@ def cmd_distill(args) -> int:
                     return 2
                 info(f"{args.agent}: {r['batches_run']} batches run, {r['batches_failed']} failed, {r['imported']} cards")
             writer = D.agent_writer(args.agent) if args.agent in ("claude-code", "codex") else None
-            res = D.run(s, None, args.platform, args.limit, polish=False, progress=info, writer=writer)
+            res = D.run(s, None, args.platform, args.limit, polish=False, progress=info, writer=writer,
+                        recall=args.recall and writer is not None)
         elif not args.api:
             info("Choose how to distil (no API key needed):\n"
                  "  ctxport distill --agent claude-code   run your Claude Code (or --agent codex) batch by batch\n"
@@ -669,7 +670,8 @@ def cmd_distill(args) -> int:
             est = D.estimate(s, args.platform, args.limit)
             info(f"model {client.model} at {client.base_url}: {est['conversations']} conversations need a card → "
                  f"{est['calls']} calls, ~{est['chars']:,} characters (~{est['tokens_approx']:,} input tokens), "
-                 "plus a few calls to merge and write the profile.")
+                 "plus a few calls to merge and write the profile"
+                 + (", and about as many again for the recall pass (--no-recall skips it)." if args.recall else "."))
             if args.dry_run:
                 return 0
             if est["calls"] and not args.yes:
@@ -678,7 +680,8 @@ def cmd_distill(args) -> int:
                     return 2
                 if input("Send this to the model? [y/N] ").strip().lower() not in ("y", "yes"):
                     return 1
-            res = D.run(s, client, args.platform, args.limit, polish=not args.no_polish, progress=info)
+            res = D.run(s, client, args.platform, args.limit, polish=not args.no_polish, progress=info,
+                        recall=args.recall)
         lg = res["log"]
         print(f"profile: {res['profile']} ({res['chars']:,} characters)\n"
               f"conversations {lg['conversations']} · cards new {lg['cards_new']} cached {lg['cards_cached']} "
@@ -969,6 +972,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--agent", choices=["claude-code", "codex", "folder"],
                    help="let your own agent write the cards (no API key)")
     p.add_argument("--api", action="store_true", help="advanced: use the endpoint configured with `ctxport llm set`")
+    p.add_argument("--no-recall", dest="recall", action="store_false",
+                   help="skip the second pass that finds facts the first one missed (on by default: it is part of "
+                        "the method evaluated in docs/paper; it about doubles the extraction usage)")
+    p.add_argument("--recall", dest="recall", action="store_true", help=argparse.SUPPRESS)
+    p.set_defaults(recall=True)
     p.set_defaults(fn=cmd_distill)
 
     p = sub.add_parser("app", help="open the local app: review memories and import them into other AIs")

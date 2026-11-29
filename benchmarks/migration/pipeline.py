@@ -18,6 +18,7 @@ Methods (B = character budget):
 from __future__ import annotations
 
 import json
+import os
 import math
 import re
 import sys
@@ -38,8 +39,8 @@ from ctxport import distill as D  # noqa: E402
 from ctxport.extract import user_texts  # noqa: E402
 from ctxport.store import Store  # noqa: E402
 
-SUMMARY_CHUNK = 120_000
-PARALLEL = 6
+SUMMARY_CHUNK = int(os.environ.get("MIGRATION_SUMMARY_CHUNK", "120000"))
+PARALLEL = int(os.environ.get("MIGRATION_PARALLEL", "6"))
 
 
 # ------------------------------------------------------------------ persona data
@@ -85,9 +86,17 @@ def _tag(backend: str) -> str:
     return re.sub(r"[^A-Za-z0-9.-]+", "_", backend)
 
 
-def build_cards(p: Persona, extractor: str, convs=None, log=None) -> dict:
+# The extraction prompt the first rounds used (before facts mentioned in passing were asked for). Kept so the
+# baseline CHMD numbers stay reproducible; version "v2" uses the current distill.LEAN_PROMPT.
+LEAN_V1 = D.LEAN_PROMPT.split("- Facts the user mentions IN PASSING")[0] + (
+    '- "durable": false for one-off task details that will not matter in a month.\n- Never include passwords'
+    + D.LEAN_PROMPT.split("- Never include passwords", 1)[1])
+
+
+def build_cards(p: Persona, extractor: str, convs=None, log=None, version: str = "v1") -> dict:
     convs = p.convs if convs is None else convs
-    path = p.dir / f"cards-{_tag(extractor)}.json"
+    path = p.dir / (f"cards-{_tag(extractor)}.json" if version == "v1" else f"cards-{_tag(extractor)}-{version}.json")
+    template = LEAN_V1 if version == "v1" else D.LEAN_PROMPT
     cards = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     todo = [(c, D.lean_input(c)) for c in convs if c.id not in cards]
     todo = [(c, t) for c, t in todo if "USER:" in t]
@@ -96,7 +105,7 @@ def build_cards(p: Persona, extractor: str, convs=None, log=None) -> dict:
 
     def one(group):
         try:
-            r = llm.call(extractor, D.lean_prompt(group), system=system)
+            r = llm.call(extractor, D.lean_prompt(group, template), system=system)
             raw = llm.parse_json(r["text"])
         except Exception as e:  # noqa: BLE001
             return group, {}, {"error": str(e)[:200]}
@@ -128,7 +137,107 @@ def build_cards(p: Persona, extractor: str, convs=None, log=None) -> dict:
     return cards
 
 
-def canonical(cards: dict, merger: str = None, log=None) -> list:
+RECALL_PROMPT = """Below are several conversations between the USER and an AI assistant, each starting with
+"=== C<k> ===", and after each one the facts about the user ALREADY extracted from it. Find facts about the USER
+that the conversation states but the list MISSES: things mentioned in passing (relatives and friends with their
+jobs, places lived or visited, pets, allergies, instruments, languages, devices, schools, employers), every item of a
+list ("I've been to X and Y"), previous values that changed ("I used to live in Z"), and stated preferences about
+how the assistant should answer. Skip hypotheticals, wishes, other people's plans and negated statements. Do not
+repeat facts already listed. Return ONLY JSON:
+{"cards": [{"id": "C1", "facts": [{"text": "...", "category": "identity|work|study|preference|project|tooling|goal|constraint|general", "durable": true}]}]}
+(an empty "facts" list when nothing is missing)."""
+
+
+def recall_cards(p: Persona, extractor: str, log=None) -> dict:
+    """v3 = v2 cards plus a second 'what did the first pass miss' call per group of conversations."""
+    path = p.dir / f"cards-{_tag(extractor)}-v3.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    base = build_cards(p, extractor, log=log, version="v2")
+    items = [(c, D.lean_input(c)) for c in p.convs if c.id in base]
+    groups = D.lean_groups(items)
+    system = llm.STRICT + " " + D.LEAN_SYSTEM
+
+    def one(group):
+        parts = [RECALL_PROMPT]
+        for k, (conv, text) in enumerate(group, 1):
+            have = "\n".join(f"  - {f['text']}" for f in base[conv.id].get("facts", [])) or "  (none)"
+            parts.append(f"\n=== C{k} ===\n{D.card_prompt(conv, text, 1, 1)}\nALREADY EXTRACTED:\n{have}")
+        try:
+            r = llm.call(extractor, "\n".join(parts), system=system)
+            raw = llm.parse_json(r["text"])
+        except Exception:  # noqa: BLE001
+            return group, {}
+        if log is not None and not r.get("cached"):
+            log["input"] += r["usage"]["input"]
+            log["output"] += r["usage"]["output"]
+            log["calls"] += 1
+        return group, {str(c.get("id")).strip().upper(): c for c in raw.get("cards") or [] if isinstance(c, dict)}
+
+    cards = {k: dict(v, facts=list(v.get("facts", []))) for k, v in base.items()}
+    with ThreadPoolExecutor(PARALLEL) as ex:
+        for group, by in ex.map(one, groups):
+            for k, (conv, _) in enumerate(group, 1):
+                extra = D._clean_card({"summary": "", "facts": (by.get(f"C{k}") or {}).get("facts") or []})["facts"]
+                cards[conv.id]["facts"] += extra
+    path.write_text(json.dumps(cards, ensure_ascii=False), encoding="utf-8")
+    return cards
+
+
+VERIFY_PROMPT = """Below are several conversations between the USER and an AI assistant, each starting with
+"=== C<k> ===", and after each one numbered facts that were extracted about the USER. Check every fact against its
+conversation. A fact is KEEP only if the conversation shows it is true of the user themself, as the user said or
+confirmed it. Mark DROP when the fact is really about someone else (a friend's pet, a sister's job, a colleague's
+city), is hypothetical or a wish ("if I moved to...", "I'd love to learn..."), is negated ("I'm not allergic to..."),
+is only something the assistant suggested, or is not in the conversation at all. When a fact is about another person,
+KEEP it only if it says so (e.g. "The user's sister is a pharmacist"). Return ONLY JSON:
+{"verdicts": {"C1": {"1": "KEEP", "2": "DROP"}, "C2": {...}}}"""
+
+
+def verify_cards(p: Persona, extractor: str, log=None, base: str = "v3") -> dict:
+    """v7: v3 facts, each checked against its conversation; facts judged not to be true of the user are removed."""
+    path = p.dir / f"cards-{_tag(extractor)}-v7.json"
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    cards = recall_cards(p, extractor, log=log) if base == "v3" else build_cards(p, extractor, log=log, version=base)
+    items = [(c, D.lean_input(c)) for c in p.convs if c.id in cards and cards[c.id].get("facts")]
+    groups = D.lean_groups(items)
+    system = llm.STRICT + " " + D.LEAN_SYSTEM
+
+    def one(group):
+        parts = [VERIFY_PROMPT]
+        for k, (conv, text) in enumerate(group, 1):
+            facts = "\n".join(f"  {i}. {f['text']}" for i, f in enumerate(cards[conv.id]["facts"], 1))
+            parts.append(f"\n=== C{k} ===\n{D.card_prompt(conv, text, 1, 1)}\nFACTS:\n{facts}")
+        try:
+            r = llm.call(extractor, "\n".join(parts), system=system)
+            v = llm.parse_json(r["text"]).get("verdicts") or {}
+        except Exception:  # noqa: BLE001 - keep everything when the check fails
+            return group, {}
+        if log is not None and not r.get("cached"):
+            log["input"] += r["usage"]["input"]
+            log["output"] += r["usage"]["output"]
+            log["calls"] += 1
+        return group, v
+
+    out = {k: dict(v, facts=list(v.get("facts", []))) for k, v in cards.items()}
+    dropped = 0
+    with ThreadPoolExecutor(PARALLEL) as ex:
+        for group, v in ex.map(one, groups):
+            for k, (conv, _) in enumerate(group, 1):
+                verdict = v.get(f"C{k}") or {}
+                keep = []
+                for i, f in enumerate(out[conv.id]["facts"], 1):
+                    if str(verdict.get(str(i), "KEEP")).upper().startswith("DROP"):
+                        dropped += 1
+                    else:
+                        keep.append(f)
+                out[conv.id]["facts"] = keep
+    path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def canonical(cards: dict, merger: str = None, log=None, guard: bool = False) -> list:
     facts = D.collect_facts(None, cards, include_memories=False)
     chat = None
     if merger:
@@ -139,7 +248,7 @@ def canonical(cards: dict, merger: str = None, log=None) -> list:
                 log["output"] += r["usage"]["output"]
                 log["calls"] += 1
             return r["text"]
-    return D.merge_facts(facts, chat, D.RunLog())
+    return D.merge_facts(facts, chat, D.RunLog(), guard=guard)
 
 
 def render(canon: list, budget, dated: bool = True) -> tuple:
@@ -258,7 +367,7 @@ def summary(p: Persona, budget: int, backend: str, log=None, msgs=None) -> str:
             log["calls"] += 1
         return r["text"].strip()
 
-    if len(text) > SUMMARY_CHUNK:
+    while len(text) > SUMMARY_CHUNK:   # hierarchical: notes per chunk, again on the notes until they fit
         lines, parts, cur = text.split("\n"), [], []
         size = 0
         for ln in lines:
@@ -272,7 +381,12 @@ def summary(p: Persona, budget: int, backend: str, log=None, msgs=None) -> str:
         per = max(2000, min(8000, 4 * budget // max(1, len(parts)) * 2))
         with ThreadPoolExecutor(PARALLEL) as ex:
             notes = list(ex.map(lambda b: ask(CHUNK_PROMPT.format(budget=per), b), parts))
-        text = "\n\n".join(f"(notes, part {i + 1})\n{n}" for i, n in enumerate(notes))
+        new = "\n\n".join(f"(notes, part {i + 1})\n{n}" for i, n in enumerate(notes))
+        if len(new) > 0.8 * len(text):
+            # notes did not shrink (the model wrote notes about as long as each chunk): without a cut the loop
+            # replays the same cached calls forever. Only this case changes; converging histories are unaffected.
+            new = "\n\n".join(f"(notes, part {i + 1})\n{_fit(n, per)}" for i, n in enumerate(notes))
+        text = new
     return _fit(ask(SUMMARY_PROMPT.format(budget=budget), text), budget)
 
 
@@ -365,6 +479,202 @@ def chmd_write(canon: list, budget: int, backend: str, log=None) -> str:
         listing.append(ln)
         used += len(ln) + 1
     r = llm.call(backend, "\n".join(listing), system=llm.STRICT + "\n\n" + WRITE_PROMPT.format(budget=budget))
+    if log is not None and not r.get("cached"):
+        log["input"] += r["usage"]["input"]
+        log["output"] += r["usage"]["output"]
+        log["calls"] += 1
+    return _fit(r["text"].strip(), budget)
+
+
+DENSE_PROMPT = """Below is a list of canonical facts about a user, each with the month it was last mentioned and how
+many times it came up (xN). Write the memory a NEW assistant will receive as its only knowledge of this user. Hard
+limit: {budget} characters (stay under). The goal is that the assistant can answer as MANY specific questions about
+the user as possible, so:
+- Prefer many short specific facts over prose. Use terse "topic: value" lines, several per line separated by "; ".
+- Names and specifics beat generalities: people (relation, name, job), places lived and visited, school, work,
+  pets, allergies, instruments, languages, devices, tools, projects, preferences, plans.
+- Gather same-kind facts into one list ("Visited: Norway, Vietnam, Mexico"), so nothing repeated takes room twice.
+- When values changed, give the current one and the previous one with months ("Lives: Lyon (2026-02); before Oslo").
+- Drop one-off task details first. Do not invent anything. Output only the memory text."""
+
+
+FILL_PROMPT = """You are extending a memory about a user. Below: the CURRENT MEMORY ({used} of {budget} characters), then
+facts that are NOT in it yet. Rewrite the memory so it keeps everything it has AND adds as many of the missing facts
+as fit, in the same terse "topic: value; ..." style, merging into existing lines where they belong. Keep previous
+values of things that changed, with months. Hard limit {budget} characters; aim for {target}+. Do not invent
+anything. Output only the memory text."""
+
+
+def chmd_dense2(canon: list, budget: int, backend: str, log=None, writer=None) -> str:
+    """Dense writer that uses its budget: if the first draft is short, a second call adds the facts it left out
+    (judged by a crude word-overlap test, which only decides what to offer the model, not what it keeps)."""
+    draft = (writer or chmd_dense)(canon, budget, backend, log)
+    if len(draft) >= 0.85 * budget:
+        return draft
+    low = draft.lower()
+
+    def covered(c):
+        words = [w for w in re.findall(r"[A-Za-z][A-Za-z'-]{3,}|[\u4e00-\u9fff]{2,}", c["text"]) if w.lower() not in
+                 ("user", "user's", "the user")]
+        return bool(words) and sum(w.lower() in low for w in words) / len(words) >= 0.6
+    missing = [c for c in sorted(canon, key=lambda c: -D.importance(c)) if not covered(c)]
+    if not missing:
+        return draft
+    listing, used = [], 0
+    for c in missing:
+        ln = f"- [{D._d(c.get('last'))}] (x{c.get('count', 1)}) {c['text']}"
+        if used + len(ln) > SUMMARY_CHUNK // 2:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    body = f"CURRENT MEMORY:\n<<<\n{draft}\n>>>\n\nMISSING FACTS:\n" + "\n".join(listing)
+    r = llm.call(backend, body, system=llm.STRICT + "\n\n" + FILL_PROMPT.format(
+        used=len(draft), budget=budget, target=int(0.9 * budget)))
+    if log is not None and not r.get("cached"):
+        log["input"] += r["usage"]["input"]
+        log["output"] += r["usage"]["output"]
+        log["calls"] += 1
+    out = _fit(r["text"].strip(), budget)
+    return out if len(out) > len(draft) else draft
+
+
+SLOTS_PROMPT = """Below is a list of canonical facts about a user, each with the month it was last mentioned and how
+many times it came up (xN). Write the memory a NEW assistant will receive as its only knowledge of this user. Hard
+limit: {budget} characters; use most of it. Fill these slots IN THIS ORDER, one line each, terse "slot: value"
+(skip a slot only when no fact supports it):
+Name | Lives (now; before, with months) | Grew up / hometown | Education | Job and employer (now; before) |
+Main project now (and its language/stack; earlier projects) | Family & friends (relation, name, their job/city) |
+Own pets | Allergies / diet | Sports & hobbies (now; before) | Favourite food | Languages spoken |
+Devices, OS, editor, main programming language (now; before) | How they want answers (style, language; now; before,
+with months) | Places travelled | Plans & goals | Other durable facts.
+Rules: only facts about the USER go in the user's slots; facts about other people go only under Family & friends
+with the person named. Where a value changed, ALWAYS keep the previous one with its month ("now Lyon (2026-02);
+before Oslo"). List every item of lists (all places, all languages). Things the user merely asked for help with
+(topics of one-off tasks) are NOT interests; leave them out unless room is left over. Do not invent anything.
+Output only the memory text."""
+
+
+def chmd_slots(canon: list, budget: int, backend: str, log=None) -> str:
+    """v4 writer: fixed slots, previous values always kept, other people's facts fenced off."""
+    ranked = sorted(canon, key=lambda c: -D.importance(c))
+    listing, used = [], 0
+    for c in ranked:
+        ln = f"- [{D._d(c.get('last'))}] (x{c.get('count', 1)}) {c['text']}"
+        if used + len(ln) > SUMMARY_CHUNK:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    r = llm.call(backend, "\n".join(listing), system=llm.STRICT + "\n\n" + SLOTS_PROMPT.format(budget=budget))
+    if log is not None and not r.get("cached"):
+        log["input"] += r["usage"]["input"]
+        log["output"] += r["usage"]["output"]
+        log["calls"] += 1
+    return _fit(r["text"].strip(), budget)
+
+
+SLOTS_PROMPT_V5 = SLOTS_PROMPT.replace(
+    "Do not invent anything.",
+    "A slot with no supporting fact is LEFT OUT entirely: never write \"none\", \"无\", \"not mentioned\" or "
+    "\"unknown\". Likes and favourites only when the user said so (cooking or asking about something is not a "
+    "favourite). Never put contradicting facts in one line; prefer the one stated more often or more recently. "
+    "Do not invent anything.")
+_EMPTY = re.compile(r"^\s*[-*]?\s*[^:：]{1,60}[:：]\s*((none|nothing|no|n/?a|unknown)( (specified|mentioned|stated|known|listed|given))?"
+                    r"|not (mentioned|specified|stated|known|listed|given)|无|没有|未提及|未知|不详|未说明|未注明|暂无)?"
+                    r"\s*[.。]?\s*$", re.I)
+
+
+def drop_empty_slots(text: str) -> str:
+    """Remove slot lines whose value is empty or a 'none' placeholder (a reader would read 'none' as a claim)."""
+    return "\n".join(ln for ln in text.splitlines() if ln.strip() and not _EMPTY.match(ln))
+
+
+def chmd_slots5(canon: list, budget: int, backend: str, log=None) -> str:
+    """v5 = slot writer with empty slots left out, then the budget-filling call, then empty-slot removal."""
+    def writer(c, b, be, lg):
+        ranked = sorted(c, key=lambda x: -D.importance(x))
+        listing, used = [], 0
+        for x in ranked:
+            ln = f"- [{D._d(x.get('last'))}] (x{x.get('count', 1)}) {x['text']}"
+            if used + len(ln) > SUMMARY_CHUNK:
+                break
+            listing.append(ln)
+            used += len(ln) + 1
+        r = llm.call(be, "\n".join(listing), system=llm.STRICT + "\n\n" + SLOTS_PROMPT_V5.format(budget=b))
+        if lg is not None and not r.get("cached"):
+            lg["input"] += r["usage"]["input"]
+            lg["output"] += r["usage"]["output"]
+            lg["calls"] += 1
+        return drop_empty_slots(_fit(r["text"].strip(), b))
+    return drop_empty_slots(chmd_dense2(canon, budget, backend, log, writer=writer))
+
+
+GROUNDED_SUFFIX = ("\nEvery fact in the list has an id like c12. End EVERY line with the ids of the facts it uses, in "
+                   "square brackets, e.g. \"Lives: now Lyon (2026-02); before Oslo [c3,c12]\".")
+AUDIT_PROMPT = """Below is a draft profile of a user, each line ending with the ids of the facts it is based on, and
+then those facts. Check every value in every line against its facts and the slot it is in. Delete a value (or the
+whole line) when: no listed fact supports it; it is in the wrong slot (a university is not a hometown; a dish the user
+asked how to cook is not their favourite food; something the user asked for help with is not a hobby); it is about
+someone else but placed in the user's own slot; or it says "none"/"not specified". Keep everything else exactly,
+including the ids. Output only the corrected profile lines."""
+_IDS = re.compile(r"\s*\[(?:c\d+(?:\s*,\s*c\d+)*)\]")
+
+
+def chmd_grounded(canon: list, budget: int, backend: str, log=None) -> str:
+    """v8 writer: slot profile whose lines cite L2 ids, audited line by line against the cited facts by a second
+    call, then the ids are stripped (the cited facts stay inspectable in the annotated version)."""
+    by_id = {c["id"]: c for c in canon}
+
+    def count(r):
+        if log is not None and not r.get("cached"):
+            log["input"] += r["usage"]["input"]
+            log["output"] += r["usage"]["output"]
+            log["calls"] += 1
+
+    def listing(cs, limit):
+        out, used = [], 0
+        for c in sorted(cs, key=lambda x: -D.importance(x)):
+            ln = f"- {c['id']} [{D._d(c.get('last'))}] (x{c.get('count', 1)}) {c['text']}"
+            if used + len(ln) > limit:
+                break
+            out.append(ln)
+            used += len(ln) + 1
+        return out
+
+    room = int(budget * 1.25)   # the ids take room; they are stripped at the end
+    r = llm.call(backend, "\n".join(listing(canon, SUMMARY_CHUNK)),
+                 system=llm.STRICT + "\n\n" + SLOTS_PROMPT_V5.format(budget=room) + GROUNDED_SUFFIX)
+    count(r)
+    draft = r["text"].strip()
+    cited = sorted({i for m in re.findall(r"\[(c\d+(?:\s*,\s*c\d+)*)\]", draft) for i in re.split(r"\s*,\s*", m)}
+                   & set(by_id), key=lambda x: int(x[1:]))
+    if cited:
+        facts = "\n".join(f"- {i}: {by_id[i]['text']}" for i in cited)
+        a = llm.call(backend, f"DRAFT PROFILE:\n<<<\n{draft}\n>>>\n\nFACTS:\n{facts}",
+                     system=llm.STRICT + "\n\n" + AUDIT_PROMPT)
+        count(a)
+        audited = a["text"].strip()
+        if audited and len(audited) > 0.3 * len(draft):
+            draft = audited
+    text = drop_empty_slots(_IDS.sub("", draft))
+    return drop_empty_slots(_fit(text, budget))
+
+
+def chmd_slots2(canon: list, budget: int, backend: str, log=None) -> str:
+    """Slot writer, then the budget-filling second call."""
+    return chmd_dense2(canon, budget, backend, log, writer=chmd_slots)
+
+
+def chmd_dense(canon: list, budget: int, backend: str, log=None) -> str:
+    """Coverage-first written L3/L4: terse, grouped, dated where values changed."""
+    ranked = sorted(canon, key=lambda c: -D.importance(c))
+    listing, used = [], 0
+    for c in ranked:
+        ln = f"- [{D._d(c.get('last'))}] (x{c.get('count', 1)}) {c['text']}"
+        if used + len(ln) > SUMMARY_CHUNK:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    r = llm.call(backend, "\n".join(listing), system=llm.STRICT + "\n\n" + DENSE_PROMPT.format(budget=budget))
     if log is not None and not r.get("cached"):
         log["input"] += r["usage"]["input"]
         log["output"] += r["usage"]["output"]
