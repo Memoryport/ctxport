@@ -194,6 +194,36 @@ def add_v10(p: P.Persona, extractor: str, out: Path) -> dict:
     return d
 
 
+def add_v11(p: P.Persona, extractor: str, out: Path) -> dict:
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v11"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    for name, b, body in (("chmd11", 1400, "auto"), ("chmd11", 4000, "auto"), ("chmd11s", 4000, "slots")):
+        d["cost"][f"{name}@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"{name}@{b}"] = P.chmd_v11(canon3, b, extractor, log=d["cost"][f"{name}@{b}"], body=body)
+    if "chmd3-list@4000" not in d["contexts"]:
+        d["contexts"]["chmd3-list@4000"], _ = P.render(canon3, 4000, True)
+    d["_v11"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v12(p: P.Persona, extractor: str, out: Path) -> dict:
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v12"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    for b in V2_BUDGETS:
+        d["cost"][f"chmd12@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"chmd12@{b}"] = P.chmd_v12(canon3, b, extractor, log=d["cost"][f"chmd12@{b}"])
+    d["_v12"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
 def add_v6(p: P.Persona, extractor: str, out: Path) -> dict:
     """v6 = v5 with the detail guard in the L2 merge (members whose specifics the merge dropped stay separate)."""
     f = out / "contexts" / f"{p.id}.json"
@@ -294,6 +324,8 @@ def main(argv=None) -> int:
     ap.add_argument("--v6", action="store_true", help="add chmd6 (chmd5 + detail guard in the L2 merge)")
     ap.add_argument("--v7", action="store_true", help="add chmd7 (chmd6 on verified L1 facts)")
     ap.add_argument("--v8", action="store_true", help="add chmd8 (grounded, audited slot writer)")
+    ap.add_argument("--v12", action="store_true", help="add chmd12 (attributed per-fact compression)")
+    ap.add_argument("--v11", action="store_true", help="add chmd11 (never-mentioned line, budget-adaptive body)")
     ap.add_argument("--v10", action="store_true", help="add chmd10 (chmd5 + attribution pass)")
     ap.add_argument("--v9", action="store_true", help="add the review ablations (fact list, v1+slots, derived "
                                                        "headings, filled summary)")
@@ -334,6 +366,10 @@ def main(argv=None) -> int:
             d = add_v9(p, a.extractor, out)
         if a.v10:
             d = add_v10(p, a.extractor, out)
+        if a.v11:
+            d = add_v11(p, a.extractor, out)
+        if a.v12:
+            d = add_v12(p, a.extractor, out)
         print(f"[ctx] {p.id} l1={d['facts']['l1']} l2={d['facts']['l2_det']}/{d['facts']['l2_llm']}", flush=True)
         return p, d
 

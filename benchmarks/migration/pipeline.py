@@ -732,6 +732,88 @@ def _log(lg, r) -> None:
         lg["output"] += r["usage"]["output"]
         lg["calls"] += 1
 
+
+# --- v11: explicit "never mentioned" line + budget-adaptive body (after H5) ---------------------------------------
+NEVER_PROMPT = """Below are facts about a user, each with an id like c12. For EVERY topic in this list, give the ids of the
+facts that state it about the USER themselves, in any language (facts about other people, hypotheticals, wishes and
+negated statements do not count): name; where they live; hometown; education; job; current project; sister; brother;
+parents; partner; children; own pets; allergies; diet; sports and hobbies; favourite food; languages spoken; musical
+instruments; devices and tools; preferred answer style; preferred reply language; places travelled; plans.
+Return ONLY JSON {"topics": {"<topic>": ["c12", ...], ...}} with every topic as a key; use an empty list only when you
+have checked every fact and none states it."""
+_NEVER_TOPICS = ("name", "where they live", "hometown", "education", "job", "current project", "sister", "brother",
+                 "parents", "partner", "children", "own pets", "allergies", "diet", "sports and hobbies",
+                 "favourite food", "languages spoken", "musical instruments", "devices and tools",
+                 "preferred answer style", "preferred reply language", "places travelled", "plans")
+
+
+def never_line(canon: list, backend: str, log=None) -> str:
+    """One line naming the personal topics no canonical fact supports, so a reader can decline instead of guessing
+    from a near-miss value (a neighbour's pet, a dish the user cooked). The model must cite fact ids for every topic;
+    a topic counts as never mentioned only if it cites none (and the reply covers the topic at all)."""
+    ranked = sorted(canon, key=lambda x: -D.importance(x))
+    listing, used = [], 0
+    for i, x in enumerate(ranked, 1):
+        ln = f"c{i}: {x['text']}"
+        if used + len(ln) > SUMMARY_CHUNK:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    r = llm.call(backend, "\n".join(listing), system=llm.STRICT + "\n\n" + NEVER_PROMPT)
+    _log(log, r)
+    try:
+        got = {str(k).strip().lower(): v for k, v in (llm.parse_json(r["text"]).get("topics") or {}).items()}
+    except Exception:  # noqa: BLE001 - no line rather than a wrong one
+        return ""
+    topics = [t for t in _NEVER_TOPICS if t in got and isinstance(got[t], list) and not got[t]]
+    return f"Never mentioned by the user (answer UNKNOWN if asked): {', '.join(topics)}." if topics else ""
+
+
+def chmd_v11(canon: list, budget: int, backend: str, log=None, body: str = "auto") -> str:
+    """v11 = the never-mentioned line plus a body chosen by budget: the slot writer (chmd5) when the budget is tight,
+    the canonical facts listed by importance when it is loose (H4: the list had fewer wrong answers at 4,000)."""
+    line = never_line(canon, backend, log)
+    room = budget - (len(line) + 1 if line else 0)
+    kind = body if body != "auto" else ("slots" if budget <= 2000 else "list")
+    text = chmd_slots5(canon, room, backend, log) if kind == "slots" else render(canon, room, True)[0]
+    return (text.rstrip() + ("\n" + line if line else ""))[:budget]
+
+
+# --- v12: per-fact compression that keeps attribution (tight budgets) ---------------------------------------------
+COMPRESS_PROMPT = """Below are facts about a user, each with an id like c12. Rewrite EACH fact as one very short phrase
+(at most about 10 words) that keeps WHO it is about and every specific value: names, places, numbers, months, previous
+values. Examples: "user lives: Lyon (since 2026-02; before Oslo)", "user's sister Iris: pharmacist", "neighbour's parrot:
+Waffle (not the user's)", "user allergic to: penicillin", "user wants: step-by-step answers". Do not merge facts, do
+not drop any, do not add anything. Return ONLY JSON {"c1": "phrase", "c2": "phrase", ...} with every id."""
+
+
+def compress_facts(canon: list, backend: str, log=None, batch: int = 120) -> list:
+    """Each canonical fact rewritten as a short phrase that keeps its subject (attribution) and specifics; a fact the
+    model skips keeps its original text."""
+    out = []
+    for s0 in range(0, len(canon), batch):
+        part = canon[s0:s0 + batch]
+        listing = "\n".join(f"c{i}: {x['text']}" for i, x in enumerate(part, 1))
+        r = llm.call(backend, listing, system=llm.STRICT + "\n\n" + COMPRESS_PROMPT)
+        _log(log, r)
+        try:
+            got = llm.parse_json(r["text"]) or {}
+        except Exception:  # noqa: BLE001
+            got = {}
+        for i, x in enumerate(part, 1):
+            ph = " ".join(str(got.get(f"c{i}") or "").split())
+            out.append(dict(x, text=ph if 3 <= len(ph) <= len(x["text"]) + 20 else x["text"]))
+    return out
+
+
+def chmd_v12(canon: list, budget: int, backend: str, log=None) -> str:
+    """v12 = never-mentioned line + canonical facts compressed one by one (attribution kept), listed by importance
+    with their month, truncated to the budget. No writer merges facts, so a value cannot move to the wrong person."""
+    line = never_line(canon, backend, log)
+    room = budget - (len(line) + 1 if line else 0)
+    text = render(compress_facts(canon, backend, log), room, True)[0]
+    return (text.rstrip() + ("\n" + line if line else ""))[:budget]
+
 GROUNDED_SUFFIX = ("\nEvery fact in the list has an id like c12. End EVERY line with the ids of the facts it uses, in "
                    "square brackets, e.g. \"Lives: now Lyon (2026-02); before Oslo [c3,c12]\".")
 AUDIT_PROMPT = """Below is a draft profile of a user, each line ending with the ids of the facts it is based on, and
