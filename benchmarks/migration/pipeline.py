@@ -608,6 +608,130 @@ def chmd_slots5(canon: list, budget: int, backend: str, log=None) -> str:
     return drop_empty_slots(chmd_dense2(canon, budget, backend, log, writer=writer))
 
 
+
+# --- review ablations (2026-11-29) -------------------------------------------------------------------------------
+_SLOT_LIST = SLOTS_PROMPT[SLOTS_PROMPT.index("Fill these slots"):SLOTS_PROMPT.index("Rules:")]
+AUTO_SLOTS_PROMPT_V5 = SLOTS_PROMPT_V5.replace(
+    _SLOT_LIST,
+    "First choose 8 to 16 short headings that fit THESE facts (do not use a predefined list; derive them from what\n"
+    "the facts are about), then write one line per heading, terse \"heading: value\".\n")
+
+
+def chmd_auto5(canon: list, budget: int, backend: str, log=None) -> str:
+    """chmd5 with headings the model derives from the facts instead of the fixed slot list (tests whether the gain
+    comes from slots that mirror the generator's fact taxonomy)."""
+    def writer(c, b, be, lg):
+        ranked = sorted(c, key=lambda x: -D.importance(x))
+        listing, used = [], 0
+        for x in ranked:
+            ln = f"- [{D._d(x.get('last'))}] (x{x.get('count', 1)}) {x['text']}"
+            if used + len(ln) > SUMMARY_CHUNK:
+                break
+            listing.append(ln)
+            used += len(ln) + 1
+        r = llm.call(be, "\n".join(listing), system=llm.STRICT + "\n\n" + AUTO_SLOTS_PROMPT_V5.format(budget=b))
+        if lg is not None and not r.get("cached"):
+            lg["input"] += r["usage"]["input"]
+            lg["output"] += r["usage"]["output"]
+            lg["calls"] += 1
+        return drop_empty_slots(_fit(r["text"].strip(), b))
+    return drop_empty_slots(chmd_dense2(canon, budget, backend, log, writer=writer))
+
+
+SUMMARY_FILL_PROMPT = """You are extending a memory about a user. Below: the CURRENT MEMORY ({used} of {budget}
+characters), then the SOURCE (the user's messages or notes about them). Rewrite the memory so it keeps everything it
+has AND adds as many further durable facts about the user from the source as fit. Hard limit {budget} characters; aim
+for {target}+. Do not invent anything. Output only the memory text."""
+
+
+def summary_fill(p: Persona, budget: int, backend: str, log=None) -> str:
+    """The summary baseline with the same budget-filling step chmd5 gets: if the summary uses under 85% of the
+    budget, one more call extends it from the same source the summary was written from."""
+    draft = summary(p, budget, backend, log)
+    if len(draft) >= 0.85 * budget:
+        return draft
+    text = dated_text(p.user_messages())
+    while len(text) > SUMMARY_CHUNK:        # the same notes the summary read (cached calls)
+        lines, parts, cur, size = text.split("\n"), [], [], 0
+        for ln in lines:
+            if size + len(ln) > SUMMARY_CHUNK and cur:
+                parts.append("\n".join(cur))
+                cur, size = [], 0
+            cur.append(ln)
+            size += len(ln) + 1
+        if cur:
+            parts.append("\n".join(cur))
+        per = max(2000, min(8000, 4 * budget // max(1, len(parts)) * 2))
+        with ThreadPoolExecutor(PARALLEL) as ex:
+            notes = list(ex.map(lambda b: llm.call(backend, b, system=llm.STRICT + "\n\n" + CHUNK_PROMPT.format(
+                budget=per))["text"].strip(), parts))
+        new = "\n\n".join(f"(notes, part {i + 1})\n{n}" for i, n in enumerate(notes))
+        if len(new) > 0.8 * len(text):
+            new = "\n\n".join(f"(notes, part {i + 1})\n{_fit(n, per)}" for i, n in enumerate(notes))
+        text = new
+    r = llm.call(backend, f"CURRENT MEMORY:\n<<<\n{draft}\n>>>\n\nSOURCE:\n{text}",
+                 system=llm.STRICT + "\n\n" + SUMMARY_FILL_PROMPT.format(used=len(draft), budget=budget,
+                                                                        target=int(0.9 * budget)))
+    if log is not None and not r.get("cached"):
+        log["input"] += r["usage"]["input"]
+        log["output"] += r["usage"]["output"]
+        log["calls"] += 1
+    out = _fit(r["text"].strip(), budget)
+    return out if len(out) > len(draft) else draft
+
+
+# --- v10: attribution pass (review: wrong answers) -------------------------------------------------------------------
+SLOTS_PROMPT_V10 = SLOTS_PROMPT_V5.replace(
+    "Languages spoken |", "Languages the user speaks |").replace(
+    "How they want answers (style, language; now; before,\nwith months)",
+    "How they want the assistant to answer (style; reply language; now; before,\nwith months)")
+ATTRIBUTION_PROMPT = """Below is a profile of a USER, one "slot: value" line each, and then the facts it was written
+from. Each user slot answers a question about the USER ("my pet", "what am I allergic to", "my favourite food", "my
+sister"). Check every value:
+- A value about ANOTHER person or their things (a neighbour's parrot, a roommate's favourite dish, a friend's job)
+  does not belong in a user slot: move it to one line "Other people: ..." with the relation named.
+- A value that only resembles the slot does not belong there: avoiding or not eating something is not an allergy;
+  cooking, ordering or asking about a dish is not a favourite food; a place visited is not a hometown; a language the
+  user speaks is not their reply preference. Move such values to "Other durable facts" in plain words.
+- Keep every other value exactly as it is, with its months. Do not delete facts, do not add facts.
+Hard limit {budget} characters. Output only the corrected profile lines."""
+
+
+def chmd_attr10(canon: list, budget: int, backend: str, log=None) -> str:
+    """v10 = chmd5 with clearer slot names, then an attribution pass that moves values about other people (and
+    near-miss values) out of the user's slots instead of deleting them."""
+    def writer(c, b, be, lg):
+        listing = _listing(c)
+        r = llm.call(be, "\n".join(listing), system=llm.STRICT + "\n\n" + SLOTS_PROMPT_V10.format(budget=b))
+        _log(lg, r)
+        return drop_empty_slots(_fit(r["text"].strip(), b))
+    draft = drop_empty_slots(chmd_dense2(canon, budget, backend, log, writer=writer))
+    r = llm.call(backend, f"PROFILE:\n<<<\n{draft}\n>>>\n\nFACTS:\n" + "\n".join(_listing(canon)),
+                 system=llm.STRICT + "\n\n" + ATTRIBUTION_PROMPT.format(budget=budget))
+    _log(log, r)
+    out = drop_empty_slots(_fit(r["text"].strip(), budget))
+    # the pass only moves values; an answer much shorter than the draft means it dropped content: keep the draft
+    return out if len(out) >= 0.8 * len(draft) else draft
+
+
+def _listing(c: list) -> list:
+    ranked = sorted(c, key=lambda x: -D.importance(x))
+    listing, used = [], 0
+    for x in ranked:
+        ln = f"- [{D._d(x.get('last'))}] (x{x.get('count', 1)}) {x['text']}"
+        if used + len(ln) > SUMMARY_CHUNK:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    return listing
+
+
+def _log(lg, r) -> None:
+    if lg is not None and not r.get("cached"):
+        lg["input"] += r["usage"]["input"]
+        lg["output"] += r["usage"]["output"]
+        lg["calls"] += 1
+
 GROUNDED_SUFFIX = ("\nEvery fact in the list has an id like c12. End EVERY line with the ids of the facts it uses, in "
                    "square brackets, e.g. \"Lives: now Lyon (2026-02); before Oslo [c3,c12]\".")
 AUDIT_PROMPT = """Below is a draft profile of a user, each line ending with the ids of the facts it is based on, and

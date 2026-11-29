@@ -159,6 +159,41 @@ def add_v5(p: P.Persona, extractor: str, out: Path) -> dict:
     return d
 
 
+def add_v9(p: P.Persona, extractor: str, out: Path) -> dict:
+    """Review ablations: plain fact list on v3 facts, slot writer on v1 facts, model-derived headings, filled summary."""
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v9"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    canon1 = P.canonical(P.build_cards(p, extractor), merger=extractor)
+    for b in V2_BUDGETS:
+        d["contexts"][f"chmd3-list@{b}"], _ = P.render(canon3, b, True)
+        for name, fn in (("chmd1-slots5", lambda b_: P.chmd_slots5(canon1, b_, extractor, log=d["cost"][f"chmd1-slots5@{b_}"])),
+                         ("chmd5-auto", lambda b_: P.chmd_auto5(canon3, b_, extractor, log=d["cost"][f"chmd5-auto@{b_}"])),
+                         ("summary-fill", lambda b_: P.summary_fill(p, b_, extractor, log=d["cost"][f"summary-fill@{b_}"]))):
+            d["cost"][f"{name}@{b}"] = {"input": 0, "output": 0, "calls": 0}
+            d["contexts"][f"{name}@{b}"] = fn(b)
+    d["contexts"]["chmd3-list@inf"], _ = P.render(canon3, None, True)
+    d["_v9"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v10(p: P.Persona, extractor: str, out: Path) -> dict:
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v10"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    for b in V2_BUDGETS:
+        d["cost"][f"chmd10@{b}"] = {"input": 0, "output": 0, "calls": 0}
+        d["contexts"][f"chmd10@{b}"] = P.chmd_attr10(canon3, b, extractor, log=d["cost"][f"chmd10@{b}"])
+    d["_v10"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
 def add_v6(p: P.Persona, extractor: str, out: Path) -> dict:
     """v6 = v5 with the detail guard in the L2 merge (members whose specifics the merge dropped stay separate)."""
     f = out / "contexts" / f"{p.id}.json"
@@ -227,6 +262,7 @@ def read_persona(p: P.Persona, d: dict, reader: str, methods: list) -> list:
         base = m.split("@")[0]
         inf = (d["contexts"].get("chmd-llm@inf") if base in ("chmd-write", "chmd-dense") else
                d["contexts"].get("chmd2-llm@inf") if base.startswith("chmd2") else
+               d["contexts"].get("chmd-llm@inf") if base.startswith("chmd1") else
                d["contexts"].get("chmd3-llm@inf") if base.startswith(("chmd3", "chmd5")) else
                d["contexts"].get("chmd6-llm@inf") if base.startswith("chmd6") else
                d["contexts"].get("chmd7-llm@inf") if base.startswith(("chmd7", "chmd8")) else d["contexts"].get(f"{base}@inf")
@@ -258,6 +294,9 @@ def main(argv=None) -> int:
     ap.add_argument("--v6", action="store_true", help="add chmd6 (chmd5 + detail guard in the L2 merge)")
     ap.add_argument("--v7", action="store_true", help="add chmd7 (chmd6 on verified L1 facts)")
     ap.add_argument("--v8", action="store_true", help="add chmd8 (grounded, audited slot writer)")
+    ap.add_argument("--v10", action="store_true", help="add chmd10 (chmd5 + attribution pass)")
+    ap.add_argument("--v9", action="store_true", help="add the review ablations (fact list, v1+slots, derived "
+                                                       "headings, filled summary)")
     ap.add_argument("--workers", type=int, default=3, help="personas in parallel")
     a = ap.parse_args(argv)
     out = a.data / "results" / P._tag(a.extractor)
@@ -291,6 +330,10 @@ def main(argv=None) -> int:
             d = add_v7(p, a.extractor, out)
         if a.v8:
             d = add_v8(p, a.extractor, out)
+        if a.v9:
+            d = add_v9(p, a.extractor, out)
+        if a.v10:
+            d = add_v10(p, a.extractor, out)
         print(f"[ctx] {p.id} l1={d['facts']['l1']} l2={d['facts']['l2_det']}/{d['facts']['l2_llm']}", flush=True)
         return p, d
 
