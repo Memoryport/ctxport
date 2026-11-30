@@ -135,8 +135,8 @@ rules come from error analysis on the development set: (i) previous values are a
 current; (ii) facts about other people appear only under the named person; (iii) slots with no supporting fact are
 left out, because a line such as ``Allergies: none'' makes the reader answer questions that should be declined. A
 second call fills the remaining budget with canonical facts the first draft missed, and empty-slot lines are removed
-by a regular expression. For budgets above 2{,}000 characters the shipped tool adds a per-year history after the slot
-block (\S\ref{sec:length}).
+by a regular expression. For budgets above 2{,}000 characters the released tool now uses the list of \texttt{chmd11} instead
+(\S\ref{sec:h6}).
 
 We call the frozen combination \texttt{chmd5}. Intermediate versions keep the same naming: \texttt{chmd2-dense} is
 the v2 extraction prompt without the recall pass, followed by a dense ``topic: value'' writer without slots;
@@ -519,13 +519,12 @@ ran unmodified. For the other six, the recursive summary did not terminate and n
 scores 11\pp{} lower at 4{,}000 characters, so we do not count these personas as evidence for the method. All twelve
 together: $-0.3$\pp{} at 1{,}400 and $-6.3$\pp{} [$-16.3$, $+4.3$] at 4{,}000. The decomposition locates the failure: \texttt{chmd5} still extracts more
 ($\ell_{\text{ext}}$ 16.9\% vs.\ 28.2\%), but its budget loss stays at 26--29\% at \emph{both} budgets, so the
-fixed-slot writer cannot use a larger budget when the canonical list holds over a thousand facts. The shipped tool
-therefore keeps the slot block to 30\% of budgets above 2{,}000 characters and spends the rest on a per-year history;
-evaluating that writer at scale is future work.
+fixed-slot writer cannot use a larger budget when the canonical list holds over a thousand facts. Whether the plain list of \texttt{chmd11}, which the released tool now uses above
+2{,}000 characters, also holds up on such long histories is untested.
 
 \subsection{Real data: one user, four years}
 
-We ran the released tool on the first author's own history (ChatGPT export plus coding-agent logs, 2023--2026, 2{,}808
+We ran the tool as released before H6 (slot block plus a per-year history above 2{,}000 characters) on the first author's own history (ChatGPT export plus coding-agent logs, 2023--2026, 2{,}808
 ChatGPT conversations). 307 questions were drafted from the first author's own messages (not from any memory) and
 anchored to a year (``in 2024, \dots''); the first author confirmed the answers. Answers were graded by two LLM judges
 (Llama~3.3 70B and Mistral Small; correct only if both agree; Cohen's $\kappa=0.92$). The baseline is the
@@ -595,8 +594,8 @@ and frozen code were pushed to the public repository as commits \texttt{076a9b3a
 GitHub's server at 2026-11-29 10:03:06 and 20:40:18 UTC, and each set's 100 personas were generated afterwards (data
 files created 10:03:33 and 20:40:52 UTC). The model-call cache (every prompt and
 reply of the synthetic and public-benchmark runs, about 0.5\,GB) is available on request; replaying it reproduces
-every run without model calls. A script recomputes every table from raw rows; re-scoring all 321{,}255 stored
-synthetic answers with the rule scorer reproduces every stored correctness flag; the 3{,}861 answers the two judges
+every run without model calls. A script recomputes every table from raw rows; re-scoring all 358{,}438 stored
+synthetic answers with the rule scorer reproduces every stored correctness flag; the 4{,}720 answers the two judges
 re-graded are kept in separate files with both verdicts, and \texttt{benchmarks/migration/review.py} recomputes every
 re-graded table.
 The first author's own conversations are not released; only aggregate numbers are reported. The software and experiment

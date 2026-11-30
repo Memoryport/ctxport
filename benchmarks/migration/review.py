@@ -122,6 +122,17 @@ def main() -> int:
     L += ["Rule-only scoring (no re-grading):", ""] + pair_table(h5r, [("chmd5@1400", "summary@1400"),
                                                                       ("chmd10@1400", "chmd5@1400")]) + [""]
 
+    h6 = load(["H6"])
+    L += ["## H6 (pre-registered: P1 chmd11@4000 > summary-fill@4000, P2 > summary@4000; Holm over the two)", ""]
+    L += summary_table(h6, ["none", "summary@1400", "summary-fill@1400", "chmd5@1400", "chmd11@1400", "summary@4000",
+                            "summary-fill@4000", "chmd5@4000", "chmd3-list@4000", "chmd11@4000", "bm25@4000"]) + [""]
+    L += pair_table(h6, [("chmd11@4000", "summary-fill@4000"), ("chmd11@4000", "summary@4000")], holm=True) + [""]
+    L += ["Secondary:", ""] + pair_table(h6, [("chmd11@4000", "chmd5@4000"), ("chmd11@4000", "chmd3-list@4000"),
+                                             ("chmd5@1400", "summary@1400"), ("chmd5@1400", "summary-fill@1400"),
+                                             ("chmd11@1400", "chmd5@1400")]) + [""]
+    L += ["Rule-only:", ""] + pair_table(load(["H6"], rescued=False), [("chmd11@4000", "summary-fill@4000"),
+                                                                       ("chmd11@4000", "summary@4000")]) + [""]
+
     pool = load(["H3", "H4"])
     L += ["## H3 + H4 pooled (160 personas), re-graded", ""]
     L += summary_table(pool, ["summary@1400", "chmd5@1400", "chmd-write@1400", "chmd2-dense@1400", "rolling@1400",
@@ -146,6 +157,11 @@ def main() -> int:
     L += summary_table(s, ["summary@1400", "chmd5@1400", "chmd10@1400", "chmd8@1400", "summary@4000", "chmd5@4000",
                            "chmd10@4000"]) + [""]
     L += pair_table(s, [("chmd10@1400", "chmd5@1400"), ("chmd10@1400", "summary@1400")]) + [""]
+    L += ["S development split: chmd11 / chmd12 (after H5)", ""]
+    L += summary_table(s, ["chmd11@1400", "chmd12@1400", "chmd3-list@4000", "chmd11@4000", "chmd11s@4000",
+                           "chmd12@4000"]) + [""]
+    L += pair_table(s, [("chmd11@4000", "summary@4000"), ("chmd11@4000", "chmd5@4000"), ("chmd11@1400", "chmd5@1400"),
+                        ("chmd12@1400", "chmd5@1400")]) + [""]
 
     a.out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print(a.out)

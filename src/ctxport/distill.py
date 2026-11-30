@@ -753,19 +753,68 @@ def write_slots(canon: list, max_chars: int, chat: Callable, log: Optional[RunLo
     return draft
 
 
+NEVER_PROMPT = """Below are facts about a user, each with an id like c12. For EVERY topic in this list, give the ids of the
+facts that state it about the USER themselves, in any language (facts about other people, hypotheticals, wishes and
+negated statements do not count): name; where they live; hometown; education; job; current project; sister; brother;
+parents; partner; children; own pets; allergies; diet; sports and hobbies; favourite food; languages spoken; musical
+instruments; devices and tools; preferred answer style; preferred reply language; places travelled; plans.
+Return ONLY JSON {"topics": {"<topic>": ["c12", ...], ...}} with every topic as a key; use an empty list only when you
+have checked every fact and none states it."""
+_NEVER_TOPICS = ("name", "where they live", "hometown", "education", "job", "current project", "sister", "brother",
+                 "parents", "partner", "children", "own pets", "allergies", "diet", "sports and hobbies",
+                 "favourite food", "languages spoken", "musical instruments", "devices and tools",
+                 "preferred answer style", "preferred reply language", "places travelled", "plans")
+
+
+def never_line(canon: list, chat: Optional[Callable]) -> str:
+    """One line naming the personal topics no canonical fact supports, so the new assistant can say it does not know
+    instead of guessing from a near-miss fact. The model must cite fact ids per topic; "" when it is unavailable."""
+    if chat is None or not canon:
+        return ""
+    listing, used = [], 0
+    for i, c in enumerate(sorted(canon, key=lambda c: -importance(c)), 1):
+        ln = f"c{i}: {c['text']}"
+        if used + len(ln) > YEAR_LISTING_CHARS:
+            break
+        listing.append(ln)
+        used += len(ln) + 1
+    try:
+        got = parse_json_object(chat(NEVER_PROMPT, "\n".join(listing))).get("topics") or {}
+        got = {str(k).strip().lower(): v for k, v in got.items()}
+    except Exception:
+        return ""
+    topics = [t for t in _NEVER_TOPICS if t in got and isinstance(got[t], list) and not got[t]]
+    return f"Never mentioned by the user (answer UNKNOWN if asked): {', '.join(topics)}." if topics else ""
+
+
+def _fact_list(canon: list, max_chars: int) -> str:
+    """Canonical facts chosen by importance, each dated, grouped by category, oldest first inside a category."""
+    chosen, used = [], 0
+    for c in sorted(canon, key=lambda c: -importance(c)):
+        n = len(_line(c)) + 1
+        if used + n > max_chars:
+            continue
+        chosen.append(c)
+        used += n
+    order = {k: i for i, k in enumerate(CATEGORIES)}
+    chosen.sort(key=lambda c: (order.get(c["category"], 99), c.get("last") or 0))
+    return "".join(_line(c) + "\n" for c in chosen)
+
+
 def write_profile(canon: list, max_chars: int, chat: Callable, log: Optional[RunLog] = None) -> str:
-    """Length-limited profile written by a model: the slot block first (who the user is now, with previous values),
-    then per-year history in the remaining room (keeps early years that an importance cut drops). Up to 2,000
-    characters it is the slot block alone."""
-    slot_room = max_chars if max_chars <= 2000 else max(1400, int(max_chars * 0.3))
-    slots = write_slots(canon, slot_room, chat, log)
-    if not slots:
-        return write_years(canon, max_chars, chat, log)[0]
-    rest = max_chars - len(slots) - 40
-    if max_chars <= 2000 or rest < 800:
-        return slots
-    years, _ = write_years(canon, rest, chat, log)
-    return (slots + "\n\n## History by year\n\n" + years)[:max_chars]
+    """Length-limited profile. Up to 2,000 characters: the model-written slot block (falls back to per-year rendering
+    without a model). Above that: the canonical facts themselves, by importance and dated, with no rewriting, plus one
+    line naming the personal topics never mentioned. In a pre-registered test (100 synthetic users, 4,000 characters)
+    this list beat an LLM summary of the same length on a score that penalises wrong answers (+5.3 points); a writer
+    that merges facts into terse values loses who a value belongs to and answers wrongly more often."""
+    if max_chars <= 2000:
+        slots = write_slots(canon, max_chars, chat, log)
+        return slots or write_years(canon, max_chars, chat, log)[0]
+    line = never_line(canon, chat)
+    body = _fact_list(canon, max_chars - (len(line) + 1 if line else 0))
+    if log is not None:
+        log.coverage["never_line"] = bool(line)
+    return (body.rstrip() + ("\n" + line if line else ""))[:max_chars]
 
 
 def profile_file(size: str = "full") -> Path:

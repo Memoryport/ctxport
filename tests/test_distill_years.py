@@ -79,21 +79,26 @@ def test_write_slots_drops_none_lines_and_fills_a_short_draft():
     assert len(calls) == 2 and len(text) <= 1400
 
 
-def test_write_profile_puts_slots_first_then_years_and_falls_back_without_a_model():
+def test_write_profile_slots_when_short_and_fact_list_with_never_line_when_long():
     def chat(system, user):
-        if "slot" in system.lower() and "year" not in system.lower():
-            return "Name: Ray\nLives: Waterloo\n" + "Other durable facts: " + "x" * 2600
-        return "- a bullet about that year\n"
+        if "for every topic" in system.lower():
+            return '{"topics": {"name": ["c1"], "own pets": [], "allergies": []}}'
+        if "slot" in system.lower():
+            return "Name: Ray\nLives: Waterloo"
+        return "- a bullet\n"
 
-    text = D.write_profile(_canon(), 8000, chat)
-    assert text.startswith("Name: Ray") and "## History by year" in text and "## 2023" in text
-    assert len(text) <= 8000
-    assert "## History by year" not in D.write_profile(_canon(), 1400, chat)   # short tier: slots only
+    short = D.write_profile(_canon(), 1400, chat)
+    assert short.startswith("Name: Ray") and "Never mentioned" not in short           # short tier: slot block
+    long = D.write_profile(_canon(), 8000, chat)
+    assert long.startswith("- [") and len(long) <= 8000                               # long tier: the facts, dated
+    assert long.rstrip().endswith("own pets, allergies.")                             # topics citing no fact
+    assert "name" not in long.splitlines()[-1].split(":", 1)[1]
 
     def broken(system, user):
         raise RuntimeError("quota")
     fallback = D.write_profile(_canon(), 1400, broken)
     assert "## 2023" in fallback and "from 2023" in fallback           # deterministic per-year rendering
+    assert "Never mentioned" not in D.write_profile(_canon(), 8000, broken)          # no model: list without the line
 
 
 def test_merge_guard_keeps_a_member_whose_details_the_merge_dropped():

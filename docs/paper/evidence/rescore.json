@@ -1,9 +1,9 @@
 {
  "S": {
-  "rows": 88255,
-  "rescored_identical": 88255,
+  "rows": 93505,
+  "rescored_identical": 93505,
   "share": 1.0,
-  "regraded_by_judges": 327
+  "regraded_by_judges": 351
  },
  "H": {
   "rows": 24022,
@@ -34,6 +34,12 @@
   "rescored_identical": 37817,
   "share": 1.0,
   "regraded_by_judges": 880
+ },
+ "H6": {
+  "rows": 31933,
+  "rescored_identical": 31933,
+  "share": 1.0,
+  "regraded_by_judges": 835
  },
  "scale-L": {
   "rows": 7206,

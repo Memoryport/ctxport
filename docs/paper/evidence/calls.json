@@ -1,5 +1,5 @@
 {
- "root_sha256": "ea8520ee88d1b64e1edc5835a85b6e83f7d7f1d6e2f1f7856e64490a003b51ce",
+ "root_sha256": "e6cf7a4f443a29bb20c60bfb15c4a17960981e01cd60d1a18ad53cf41b194693",
  "per_backend": {
   "claude:haiku": {
    "calls": 3543,
@@ -34,20 +34,20 @@
    "with_receipt": 0
   },
   "spur:spur-chat-large": {
-   "calls": 7576,
-   "input_tokens": 11926028,
-   "output_tokens": 1789000,
+   "calls": 7829,
+   "input_tokens": 12235874,
+   "output_tokens": 1825508,
    "first": "2026-11-28T03:46:41Z",
-   "last": "2026-11-29T14:28:59Z",
-   "with_receipt": 2460
+   "last": "2026-11-29T23:06:22Z",
+   "with_receipt": 2713
   },
   "spur:spur-gemma4": {
-   "calls": 77767,
-   "input_tokens": 262578821,
-   "output_tokens": 66654712,
+   "calls": 87552,
+   "input_tokens": 294420829,
+   "output_tokens": 75984841,
    "first": "2026-11-28T03:19:45Z",
-   "last": "2026-11-29T13:48:27Z",
-   "with_receipt": 22416
+   "last": "2026-11-29T22:51:13Z",
+   "with_receipt": 32201
   },
   "spur:spur-glm-5-3": {
    "calls": 56,
@@ -66,12 +66,12 @@
    "with_receipt": 43
   },
   "spur:spur-phi4": {
-   "calls": 2354,
-   "input_tokens": 3848310,
-   "output_tokens": 574483,
+   "calls": 2607,
+   "input_tokens": 4177795,
+   "output_tokens": 613180,
    "first": "2026-11-29T03:24:33Z",
-   "last": "2026-11-29T14:02:33Z",
-   "with_receipt": 2354
+   "last": "2026-11-29T23:26:10Z",
+   "with_receipt": 2607
   },
   "spur:spur-qwen2.5-32b": {
    "calls": 632,

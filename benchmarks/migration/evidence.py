@@ -31,7 +31,7 @@ import pipeline as P  # noqa: E402
 import score as S  # noqa: E402
 
 R = Path.home() / ".ctxport" / "research"
-SETS = ["S", "H", "H2", "H3", "H4", "H5", "scale-L", "scale-XL"]
+SETS = ["S", "H", "H2", "H3", "H4", "H5", "H6", "scale-L", "scale-XL"]
 
 
 def sha(p: Path) -> str:
