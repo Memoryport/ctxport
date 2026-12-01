@@ -239,11 +239,12 @@ def test_app_distill_without_api_key(app, monkeypatch):
     assert call(app, "/api/prefs", {"renderer": "magic"})[0] == 400
     assert call(app, "/api/prefs", {"renderer": "achmd2"})[1] == {"profile_size": "compact", "renderer": "achmd2"}
     assert call(app, "/api/distill/build", {})[0] == 200
-    for _ in range(100):
+    for _ in range(1200):                      # slow CI runners (Windows) need more than a few seconds
         st = call(app, "/api/distill/status")[1]
         if not st["running"]:
             break
         _t.sleep(0.05)
+    assert not st["running"] and st["error"] is None, (st["error"], st["lines"])
     assert st["last_run"]["coverage"]["renderer"] == "achmd-2"
     assert "chemistry teacher" in call(app, "/api/text?target=claude-ai")[1]["text"]
 
