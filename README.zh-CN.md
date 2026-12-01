@@ -25,6 +25,16 @@ ctxport 不靠模型回忆，而是**直接解析各平台的原始数据**：
   按目标平台能接收的方式输出   +   MCP Server：任何客户端都能检索全部历史
 ```
 
+## 论文
+
+**Where Personal Memory Is Lost When Moving Between AI Assistants, and a Structured Memory That Loses Less**
+Ray Tian & Chenghao Zuo
+
+ctxport 背后的迁移损失研究：量化用户在不同 AI 助手之间迁移时丢失了多少个人记忆，并把损失分解为提取、预算、阅读三个阶段。假设在运行前已预注册并做了哈希存证；主要结果在 160 个合成 persona 的留出集上复现，并与 LoCoMo、LongMemEval 做了对照。
+
+- [论文 PDF（英文版）](docs/paper/latex/main.pdf) · [LaTeX 源码](docs/paper/latex/main.tex)
+- [预注册与研究笔记](docs/paper/) · [证据](docs/paper/evidence/) · [复现代码](benchmarks/migration/)
+
 ## 支持矩阵
 
 | 平台 | 导入来源 | 导出到 | 备注 |

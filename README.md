@@ -25,6 +25,16 @@ official exports / local session files / local databases
   each target written in the form it accepts   +   an MCP server so any client can search your whole history
 ```
 
+## Paper
+
+**Where Personal Memory Is Lost When Moving Between AI Assistants, and a Structured Memory That Loses Less**
+Ray Tian & Chenghao Zuo
+
+The migration study behind ctxport. We measure how much personal memory is lost when a user moves between AI assistants, and decompose the loss into three stages — extraction, budget, and reading. The hypotheses were pre-registered and hash-logged before the runs; the headline results were replicated on a held-out set of 160 synthetic personas, with comparisons against LoCoMo and LongMemEval.
+
+- [Paper (PDF, English)](docs/paper/latex/main.pdf) · [LaTeX source](docs/paper/latex/main.tex)
+- [Pre-registrations and research notes](docs/paper/) · [Evidence](docs/paper/evidence/) · [Reproduction code](benchmarks/migration/)
+
 ## Supported platforms
 
 | Platform | Imports from | Exports to | Notes |

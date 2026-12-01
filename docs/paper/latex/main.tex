@@ -1,0 +1,825 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\setlength{\emergencystretch}{2.5em}
+\newcommand{\chmd}{\textsc{chmd}}
+\newcommand{\pp}{\,pp}
+
+\title{Where Personal Memory Is Lost Between AI Assistants:\\ a Structured Memory That Recalls More,\\ and Wins When the Budget Allows}
+\author{Ray Tian \qquad Eric Zuo\\ University of Waterloo}
+\date{Draft, November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+People who use several AI assistants accumulate a personal history in each of them, but what they can carry to a new
+assistant is a short memory block of a few thousand characters. We study what is lost in that migration. We write
+the end-to-end accuracy of a fresh assistant on questions about the user as an exact sum of three losses: facts the
+memory never extracted, facts dropped to fit the length budget, and facts present but misread. Guided by this
+decomposition we improve a coverage-checked hierarchical distillation method (\chmd) at extraction (an in-passing-facts
+prompt plus a recall pass) and at rendering. On synthetic multi-platform histories with known ground truth, three
+pre-registered held-out sets (20, 60, 100 personas) confirm a higher \emph{accuracy} than an LLM summary of the same
+history (pooled $+5.9$\pp{} at 1{,}400 characters; four reader families; LoCoMo). A review asked whether that gain
+survives a penalty for wrong answers. A fourth pre-registration, pushed publicly before its data existed, found that at
+1{,}400 characters it does not: the slot-structured memory answers more but also more wrongly, and on a symmetric score
+(+1 correct, $-1$ wrong, 0 abstain) its advantage was $+3.0$\pp{} ($p=0.12$). Ablations then showed that at loose budgets
+a plain importance-ordered list of the extracted facts makes far fewer wrong answers than any writer. A fifth
+pre-registration (100 new personas, also publicly time-stamped) tested this budget-adaptive memory at 4{,}000 characters
+against a summary that uses the same budget: it wins on the symmetric score by $+5.3$\pp{} [95\% CI $+1.9$, $+8.7$]
+($p=0.003$) and on accuracy by $+5.5$\pp, with the same wrong-answer rate (9.3\% vs.\ 9.1\%). So the structured memory
+recalls more at every budget, and wins outright when the budget allows a list; under a tight budget it trades abstention
+for recall. Static memories score 9--16\% on LongMemEval where retrieval scores 48\%. Code, data generator, five
+pre-registrations, every table's raw rows and an evidence script are released.
+\end{abstract}
+
+\section{Introduction}
+
+AI assistants now keep long-term memory about their users: ChatGPT's saved memories, Claude's project knowledge, and
+the instruction files of coding agents. This memory is not portable. A user who moves to another assistant can at
+best paste a short block of text, typically the old assistant's own answer to ``tell me what you know about me'', into
+a custom-instructions field limited to a few thousand characters. Data-portability rules such as Article~20 of the
+GDPR give users a copy of their raw conversations, but a raw export of years of chats does not fit into any
+assistant's context.
+
+The question we ask is therefore narrow and measurable: \emph{given a user's full multi-platform history and a
+character budget $B$, which memory text lets a new assistant answer the most questions about the user, and where is
+the rest lost?} We make three contributions.
+
+\begin{enumerate}
+\item \textbf{A loss decomposition and evaluation protocol} (\S\ref{sec:problem}). Accuracy on answerable questions
+is split exactly into extraction loss $\ell_{\text{ext}}$, budget loss $\ell_{\text{bud}}$ and reading loss
+$\ell_{\text{read}}$. The protocol uses persona-clustered statistics, pre-registration and held-out sets, and readers
+from several model families that see nothing but the memory.
+\item \textbf{An improved structured memory} (\S\ref{sec:method}). We started from \chmd, a coverage-checked
+hierarchy of episode cards, canonical facts and budgeted profiles. In its original form it lost to a plain LLM
+summary by 14\pp{} on our development set. The decomposition located the losses, and two targeted changes (to
+extraction and to the writer) made it the most accurate static memory we tested.
+\item \textbf{Confirmatory evidence and its limits} (\S\ref{sec:results}). Three pre-registered replications of the
+accuracy gain, four reader families, two public benchmarks, a history-length study and a single-user real-data case;
+then two publicly time-stamped pre-registrations on a score that penalises wrong answers: at 1{,}400 characters the gain
+did not hold, and after ablations separated extraction, slot structure and budget use, a budget-adaptive memory won at
+4{,}000 characters against a summary of the same length. Negative results are reported with the
+same weight: under a tight budget the method trades abstention for recall, retrieval beats every static memory on
+detail questions, and the advantage disappears on very long histories.
+\end{enumerate}
+
+The method ships in \texttt{ctxport}, an open-source tool that imports histories from nine assistants (ChatGPT,
+Claude, Codex, Gemini and others) into one local store and writes memories for any target.
+
+\section{Related work}
+
+\paragraph{Long-term memory for LLM agents.} MemGPT~\cite{packer2023memgpt} pages information between a small context
+and external storage; Generative Agents~\cite{park2023generative} keep a memory stream with reflection;
+MemoryBank~\cite{zhong2024memorybank} and Mem0~\cite{chhikara2025mem0} maintain and update fact stores. These systems
+manage memory \emph{inside} one assistant. We study the narrower transfer setting, where the target accepts only a
+fixed-length text and no tool calls.
+
+\paragraph{Benchmarks.} LoCoMo~\cite{maharana2024locomo} and LongMemEval~\cite{wu2025longmemeval} test question
+answering over long conversations. We evaluate on both, and add a synthetic generator with exact ground truth for
+facts that change over time, facts mentioned only once, distractors about other people, and questions that must be
+declined.
+
+\paragraph{Retrieval and long context.} Retrieval-augmented generation~\cite{lewis2020rag} with BM25~\cite{robertson2009bm25}
+is a strong baseline when questions ask for details; long contexts are used unevenly~\cite{liu2024lost}. Our results
+agree: retrieval dominates on detail questions, and static memories are complementary.
+
+\section{Problem and loss decomposition}\label{sec:problem}
+
+A user history $H$ is a set of conversations across platforms. A memory method $M$ maps $H$ and a budget $B$
+(characters) to a text $Z=M(H,B)$, $|Z|\le B$. A reader model receives only $Z$ and a question $q$ and must answer or
+decline. Let $C_q$ be the event that the answer is correct under a rule-based scorer.
+
+For each method we also keep its unbudgeted output $Z_\infty$ (for \chmd, the full canonical fact list). For a
+question with gold answer $g(q)$ define $E_q=\{g(q)\sqsubseteq Z_\infty\}\cup\{g(q)\sqsubseteq Z\}$ (the method
+extracted the fact) and $K_q=\{g(q)\sqsubseteq Z\}$ (the fact survived the budget), where $\sqsubseteq$ is alias
+containment. By construction $K_q\subseteq E_q$, so $\neg E$, $E\wedge\neg K$ and $K$ partition the questions and
+\begin{equation}
+\Pr[\neg C] = \underbrace{\Pr[\neg E\wedge\neg C]}_{\ell_{\text{ext}}}
+ + \underbrace{\Pr[E\wedge\neg K\wedge\neg C]}_{\ell_{\text{bud}}}
+ + \underbrace{\Pr[K\wedge\neg C]}_{\ell_{\text{read}}} .
+\label{eq:decomp}
+\end{equation}
+Correct answers without the fact in context (guesses, or facts inferable from others) form
+$\gamma=\Pr[\neg K\wedge C]$, which we report separately; it is below 4\% for every budgeted method. The
+decomposition is computed on answerable value and list questions; abstention questions are scored separately.
+
+\section{Method}\label{sec:method}
+
+\chmd{} has four layers, each checked by code rather than trusted to the model.
+
+\paragraph{L1: episode cards.} Conversations are grouped into batches of a few thousand characters; the model writes,
+for each conversation, durable facts about the user with evidence message ids. Code and logs are stripped and
+secrets masked before anything is sent. \emph{Change 1 (extraction).} The prompt now asks explicitly for facts
+mentioned in passing (relatives and their jobs, places, pets, allergies, instruments, devices), every item of a list,
+and previous values; it excludes hypotheticals, wishes, other people's plans and negations. A second \emph{recall
+pass} shows the model each batch together with what was already extracted and asks only for what is missing.
+
+\paragraph{L2: canonical facts.} An LLM merges duplicate and evolving L1 facts. Code asserts the
+invariant that the canonical facts together cover every L1 fact id, $\bigcup_c \text{covers}(c)=\text{L1}$; any L1
+fact the model drops is restored verbatim.
+
+\paragraph{L3/L4: budgeted profile.} \emph{Change 2 (writer).} Instead of free prose, the writer fills fixed slots in a
+fixed order (name; where the user lives, now and before; education; job; main project and stack; family and friends;
+pets; allergies and diet; hobbies; languages; devices and tools; answer preferences; places; plans; other). Three
+rules come from error analysis on the development set: (i) previous values are always kept with their month
+(``now Lyon (2026-02); before Oslo''), because a reader that sees two undated values cannot tell which is
+current; (ii) facts about other people appear only under the named person; (iii) slots with no supporting fact are
+left out, because a line such as ``Allergies: none'' makes the reader answer questions that should be declined. A
+second call fills the remaining budget with canonical facts the first draft missed, and empty-slot lines are removed
+by a regular expression. For budgets above 2{,}000 characters the released tool now uses the list of \texttt{chmd11} instead
+(\S\ref{sec:h6}).
+
+We call the frozen combination \texttt{chmd5}. Intermediate versions keep the same naming: \texttt{chmd2-dense} is
+the v2 extraction prompt without the recall pass, followed by a dense ``topic: value'' writer without slots;
+Appendix~\ref{app:method} lists every variant and gives all prompts and parameters. Development used only the dev split of set S
+(\S\ref{sec:setup}); the method and all prompts were frozen and hashed before each held-out run.
+
+\paragraph{v10: an attribution pass (after review).} Error analysis on S showed that most of \texttt{chmd5}'s extra
+wrong answers to unanswerable questions came from values placed in a user slot that belong to someone else or only
+resemble the slot (a neighbour's parrot under ``Own pets'', ``does not eat sushi'' under ``Allergies'', a dish the user
+cooked under ``Favourite food''). \texttt{chmd10} clarifies two slot names (languages spoken vs.\ reply language) and adds
+one call after the writer that \emph{moves} such values to ``Other people'' or ``Other durable facts'' instead of deleting
+them; if the result is shorter than 80\% of the draft, the draft is kept (prompt in Appendix~\ref{app:method}).
+
+\paragraph{v11: a budget-adaptive memory (after H5).} \texttt{chmd11} chooses its body by budget: the slot writer
+(\texttt{chmd5}) when $B\le2{,}000$ characters, and otherwise the canonical facts themselves, listed by importance with
+their month and truncated to $B$, with no writer at all. Both end with one line naming the personal topics no
+canonical fact supports (``Never mentioned by the user (answer UNKNOWN if asked): own pets, allergies, \dots''); to
+produce it, the model must cite fact ids for each of 23 topics, and a topic with no cited id is listed. The motivation
+is in \S\ref{sec:components}: a writer that merges facts into terse slot values drops who a value belongs to, and
+at loose budgets the plain list made the fewest wrong answers.
+
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph{Synthetic histories.} \texttt{memsynth} generates personas whose facts are stated in user messages spread
+over chat apps and coding agents, mixed with filler conversations, in English and Chinese. Facts are fixed, changing
+(up to two changes, with the update stated), sets, preferences, or two-hop. 35\% are mentioned once. Distractors put
+values from the same pool in other people's mouths, hypotheticals and negations, and three slots per persona are
+never stated (abstention questions). Question types: single fact, long-tail, current value, previous value,
+preference, list, count, multi-hop, abstain. A persona in the held-out sets has 80 conversations, on average
+312k characters (65k from the user) and 29 facts, and about 29 questions. Value pools avoid the first author's own
+school, city and projects, so leakage from a model's prior knowledge is detectable.
+
+\paragraph{Sets.} S (30 personas, development, dev/test split); H (15, seen during development, so not held out);
+\textbf{H2} (20, seed 31337), \textbf{H3} (60, seed 4242), \textbf{H4} (100, seed 5151), \textbf{H5} (100, seed 6262) and \textbf{H6} (100, seed 7373), each pre-registered
+before any of its outputs existed (\S\ref{sec:repro} says how this is documented); scale-L (12 personas $\times$ 320 conversations) and scale-XL
+(12 $\times$ 1{,}280, $\approx$960k user characters).
+
+\paragraph{Baselines.} \texttt{summary@B}: the same model summarises the history hierarchically (chunks of 40k
+characters) into $B$ characters. \texttt{rolling@B}: a memory updated after each time slice, as an assistant would
+maintain it. \texttt{recent@B}: the latest user messages. \texttt{bm25@B}: per-question BM25 retrieval of user
+messages up to $B$ characters (an oracle-free retrieval reference; it is not a static memory). \texttt{chmd-write@B}:
+original \chmd. \texttt{none}: no memory. \texttt{summary-fill@B} (added after review): the summary followed by the same
+kind of budget-filling call \texttt{chmd5} gets, so that both use their budget.
+
+\paragraph{Models.} Extraction, merging, writing and the summary baseline use Gemma~4 31B. Readers: Gemma~4 31B
+(primary), Llama~3.3 70B and Mistral Small 24B (H2), and Phi-4 14B (second reader for H3 and H4, on the methods
+of the pre-registered comparisons). All calls go through one OpenAI-compatible endpoint at
+temperature 0. Every reply is cached by a hash of model, system prompt and prompt, so any run can be replayed exactly.
+
+\paragraph{Scoring and statistics.} Synthetic answers are scored by rules: an alias must appear and no trap value;
+lists need every item and no extra item from the pool; abstention questions are correct only if the reader declines.
+The unit of analysis is the persona. We report persona-level paired differences with persona-cluster bootstrap 95\%
+CIs (10{,}000 resamples), exact or Monte Carlo sign-flip tests, Holm correction for secondary comparisons, and TOST
+equivalence with a $\pm5$\pp{} margin. Primary hypothesis in every pre-registration: \texttt{chmd5@1400} $>$
+\texttt{summary@1400} with the Gemma reader; ``against the method'' was declared as a non-significant result or a
+point estimate below $+2$\pp.
+
+\paragraph{Re-grading paraphrases and the penalised score (after review).} The rule scorer rejects correct paraphrases
+(``detailed step-by-step explanations'' for the gold ``step by step''; ``code examples first'' for ``first give code
+examples''). Every answered, rule-wrong reply to a non-abstention question was therefore shown to two judges from
+families other than the reader's (Llama~3.3 70B and Phi-4); it became correct only if both said it states the gold
+fact and no trap value. The same procedure was applied to every method; about one rule-wrong answer in five was
+re-graded (H4: 2{,}129 of 10{,}922; H5: 880 of 4{,}556), at similar rates across methods. A reply is \emph{wrong} if
+it is answered and not correct, \emph{abstained} if it matches the refusal pattern. The \emph{penalised score} per
+question is $+1$ correct, $-\lambda$ wrong, 0 abstained, with $\lambda=1$ (pre-registered for H5) and $\lambda=0.5$.
+H2--H4 were pre-registered with rule scoring and are reported that way in Table~\ref{tab:confirm}.
+
+\section{Results}\label{sec:results}
+
+\subsection{Pre-registered replications}
+
+\begin{table}[t]
+\centering
+\caption{Accuracy difference \texttt{chmd5} $-$ \texttt{summary} (percentage points), persona-cluster bootstrap 95\%
+CI, sign-flip $p$, and personas won/lost. Gemma reader unless stated.}
+\label{tab:confirm}
+\small
+\begin{tabular}{llrlrr}
+\toprule
+Set & Budget & $\Delta$ & 95\% CI & $p$ & W/L \\
+\midrule
+S (dev set, all questions) & 1400 & $+7.6$ & [$+3.1$, $+12.2$] & 0.014$^\dagger$ & 19/6 \\
+H2 (20, pre-reg.) & 1400 & $+13.4$ & [$+9.2$, $+17.6$] & $2\times10^{-5}$ & 19/1 \\
+                  & 4000 & $+9.1$ & [$+4.3$, $+13.9$] & 0.002 & 15/2 \\
+H3 (60, pre-reg.) & 1400 & $+3.9$ & [$+0.6$, $+7.2$] & 0.025 & 33/19 \\
+                  & 4000 & $+1.2$ & [$-2.1$, $+4.4$] & 0.49 & 24/25 \\
+H4 (100, pre-reg.) & 1400 & $+7.2$ & [$+4.5$, $+9.9$] & $<10^{-4}$ & 66/28 \\
+                   & 4000 & $+3.6$ & [$+1.2$, $+6.0$] & 0.004 & 56/32 \\
+\midrule
+\textbf{H3+H4 pooled (160)} & \textbf{1400} & $\mathbf{+5.9}$ & [$+3.8$, $+8.1$] & $<10^{-4}$ & 99/47 \\
+                            & \textbf{4000} & $\mathbf{+2.7}$ & [$+0.7$, $+4.6$] & 0.008 & 80/57 \\
+\midrule
+H2, Llama 3.3 70B reader & 1400 & $+10.3$ & [$+5.4$, $+15.1$] & 0.001 & 16/3 \\
+H2, Mistral Small reader & 1400 & $+12.5$ & [$+8.2$, $+17.3$] & $5\times10^{-5}$ & 17/3 \\
+H3+H4, Phi-4 reader & 1400 & $+6.1$ & [$+4.2$, $+8.1$] & $<10^{-4}$ & 99/39 \\
+                    & 4000 & $+3.1$ & [$+1.2$, $+5.0$] & 0.002 & 83/53 \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\dagger$Holm-adjusted over four comparisons.}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:confirm} shows the primary hypothesis held in all three pre-registered sets. The effect shrank from
+H2 (20 personas, $+13.4$) to H3 (60, $+3.9$) and H4 (100, $+7.2$); we treat the pooled 160-persona estimate,
+$+5.9$\pp{} at 1{,}400 characters, as the main result, and regard the H2 estimate as inflated by its small sample. At
+4{,}000 characters the gain is smaller ($+2.7$\pp) and the pooled 90\% CI lies inside the $\pm5$\pp{} margin. These
+are accuracy results; \S\ref{sec:h5} shows that they do not survive a symmetric penalty for wrong answers. Against the original \chmd{} the
+improved method gains $+21.2$\pp{} (149 personas won, 5 lost) and against the rolling memory $+15.6$\pp.
+
+\subsection{Wrong answers: a pre-registered test of the penalised score (H5)}\label{sec:h5}
+
+\begin{table}[t]
+\centering
+\caption{Re-graded results, Gemma reader. Chars: mean length actually used. Acc., wrong, abstained: \% of all
+questions. Pen.: penalised score ($+1$ correct, $-\lambda$ wrong, 0 abstained), \%. Bottom: persona-paired
+differences; $p$ from the sign-flip test (H5 primary tests Holm-adjusted over P1 and P2).}
+\label{tab:penal}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Set & Method & Chars & Acc. & Wrong & Abst. & Pen.\ $\lambda{=}1$ & Pen.\ $\lambda{=}.5$ \\
+\midrule
+H5 (100) & summary@1400 & 1052 & 70.9 & 8.8 & 31.9 & 62.1 & 66.5 \\
+ & summary-fill@1400 & 1271 & 73.8 & 8.6 & 29.2 & 65.2 & 69.5 \\
+ & chmd5@1400 & 1253 & \textbf{79.3} & 14.3 & 16.6 & 65.0 & \textbf{72.2} \\
+ & chmd10@1400 & 1320 & 78.6 & 14.2 & 17.3 & 64.4 & 71.5 \\
+ & summary@4000 & 1789 & 74.6 & 9.6 & 27.4 & 65.0 & 69.8 \\
+ & summary-fill@4000 & 3249 & 76.3 & 8.9 & 25.0 & 67.4 & 71.8 \\
+ & chmd5@4000 & 2420 & \textbf{81.0} & 13.1 & 16.1 & \textbf{67.9} & \textbf{74.4} \\
+ & chmd-write@1400 & 575 & 55.9 & 12.0 & 43.8 & 43.9 & 49.9 \\
+\midrule
+H3+H4 (160) & summary@1400 & 1137 & 72.2 & 8.9 & 30.3 & 63.3 & 67.7 \\
+ & chmd5@1400 & 1305 & \textbf{78.9} & 14.1 & 17.1 & 64.8 & \textbf{71.9} \\
+ & summary@4000 & 1867 & 76.7 & 9.4 & 25.3 & \textbf{67.3} & 72.0 \\
+ & chmd5@4000 & 2569 & \textbf{80.0} & 14.1 & 15.8 & 65.9 & \textbf{72.9} \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{lllrlrr}
+\toprule
+Set & Comparison & Metric & $\Delta$ & 95\% CI & $p$ & W/L \\
+\midrule
+H5 & \textbf{P1}: chmd5 $-$ summary @1400 & pen.\ $\lambda{=}1$ & $+3.0$ & [$-0.8$, $+6.5$] & 0.24 (Holm) & 51/37 \\
+H5 & \textbf{P2}: chmd10 $-$ chmd5 @1400 & pen.\ $\lambda{=}1$ & $-0.6$ & [$-2.6$, $+1.5$] & 0.57 (Holm) & 33/46 \\
+H5 & chmd5 $-$ summary @1400 & accuracy & $+8.5$ & [$+6.0$, $+10.9$] & $<10^{-4}$ & 66/11 \\
+H5 & chmd5 $-$ summary @1400 & pen.\ $\lambda{=}.5$ & $+5.7$ & [$+2.7$, $+8.7$] & $4\times10^{-4}$ & 63/32 \\
+H5 & chmd5 $-$ summary @4000 & pen.\ $\lambda{=}1$ & $+3.0$ & [$+0.1$, $+6.0$] & 0.052 & 55/38 \\
+H5 & chmd5 $-$ summary-fill @1400 & pen.\ $\lambda{=}1$ & $-0.2$ & [$-3.7$, $+3.0$] & 0.91 & 43/46 \\
+H5 & chmd5 $-$ summary-fill @1400 & accuracy & $+5.5$ & [$+3.3$, $+7.6$] & $<10^{-4}$ & 62/20 \\
+H5 & chmd5 $-$ chmd-write @1400 & pen.\ $\lambda{=}1$ & $+21.1$ & [$+17.4$, $+24.4$] & $<10^{-4}$ & 88/9 \\
+H3+H4 & chmd5 $-$ summary @1400 & pen.\ $\lambda{=}1$ & $+1.6$ & [$-1.3$, $+4.5$] & 0.27 & 81/68 \\
+H3+H4 & chmd5 $-$ summary @4000 & pen.\ $\lambda{=}1$ & $-1.3$ & [$-4.2$, $+1.5$] & 0.35 & 70/75 \\
+H3+H4 & chmd5 $-$ summary @1400 & pen.\ $\lambda{=}.5$ & $+4.2$ & [$+1.8$, $+6.6$] & $9\times10^{-4}$ & 88/61 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Accuracy rewards a memory that answers; it does not charge for answering wrongly. For a personal memory, a wrong
+claim about the user is arguably worse than a gap. A review of an earlier draft pointed this out, and on the pooled
+H3+H4 data with rule scoring, \texttt{chmd5}'s accuracy gain over the summary vanished under a symmetric penalty
+($-0.0$\pp{} at 1{,}400). Part of that was the scorer: re-grading paraphrases (\S\ref{sec:setup}) raises every
+method, \texttt{chmd5} slightly more, and the pooled penalised difference becomes $+1.6$\pp{} (n.s.).
+
+We then ran a fourth pre-registered test on 100 new personas (H5), with the pre-registration committed to the public
+repository before the personas were generated (\S\ref{sec:repro}). Its two primary hypotheses both failed
+(Table~\ref{tab:penal}). \textbf{P1}: on the penalised score with $\lambda=1$, \texttt{chmd5@1400} exceeds the summary by
+$+3.0$\pp{} [$-0.8$, $+6.5$], $p=0.12$ (0.24 after Holm). \textbf{P2}: the attribution pass (\texttt{chmd10}) changes
+nothing ($-0.6$\pp, $p=0.57$); on S it had also changed nothing ($-0.4$\pp). The secondary results show what is going
+on: \texttt{chmd5} answers far more questions correctly ($+8.5$\pp, 66 personas won, 11 lost) but also gives a wrong
+answer on 14.3\% of questions against 8.8\% for the summary, and declines only 16.6\% of all questions against 31.9\%.
+With a half penalty it wins clearly ($+5.7$\pp), and against the original \chmd{} it wins by about 21\pp{} on every
+metric. Against a summary that also fills its budget, accuracy still favours \texttt{chmd5} ($+5.5$\pp) and the
+penalised score is equal ($-0.2$\pp).
+
+The honest reading is therefore that the improved memory \emph{recalls more but abstains less}: whether it is better
+than a summary depends on how much a user minds a confident wrong answer. If $\lambda$ is the cost of a wrong answer
+relative to the value of a correct one, \texttt{chmd5} is preferable for $\lambda$ well below 1 and indistinguishable
+from the summary at $\lambda=1$ in our data. \S\ref{sec:h6} shows that this changes when the budget is loose.
+
+\subsection{A budget-adaptive memory wins at 4{,}000 characters (H6)}\label{sec:h6}
+
+\begin{table}[t]
+\centering
+\caption{H6 (100 new personas, pre-registered), re-graded, Gemma reader. Top: per method. Bottom: persona-paired
+differences; P1 and P2 Holm-adjusted.}
+\label{tab:h6}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Chars & Acc. & Wrong & Abst. & Pen.\ $\lambda{=}1$ & Pen.\ $\lambda{=}.5$ \\
+\midrule
+summary@4000 & 1991 & 72.4 & 9.6 & 29.1 & 62.8 & 67.6 \\
+summary-fill@4000 & 3388 & 75.5 & 9.1 & 26.6 & 66.4 & 70.9 \\
+chmd5@4000 (slots) & 2619 & 80.5 & 13.2 & 15.8 & 67.4 & 74.0 \\
+chmd3-list@4000 (list, no line) & 3500 & \textbf{81.8} & 9.1 & 20.2 & \textbf{72.7} & \textbf{77.2} \\
+\textbf{chmd11@4000} (list + line) & 3574 & 81.0 & 9.3 & 20.8 & 71.7 & 76.4 \\
+\midrule
+summary@1400 & 1037 & 70.4 & 9.1 & 31.8 & 61.4 & 65.9 \\
+summary-fill@1400 & 1320 & 72.6 & 9.1 & 29.3 & 63.6 & 68.1 \\
+chmd5@1400 & 1306 & 78.5 & 14.2 & 16.6 & 64.3 & 71.4 \\
+chmd11@1400 (slots + line) & 1318 & \textbf{78.8} & 13.1 & 17.7 & \textbf{65.7} & \textbf{72.3} \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+\begin{tabular}{llrlrr}
+\toprule
+Comparison & Metric & $\Delta$ & 95\% CI & $p$ & W/L \\
+\midrule
+\textbf{P1}: chmd11 $-$ summary-fill @4000 & pen.\ $\lambda{=}1$ & $\mathbf{+5.3}$ & [$+1.9$, $+8.7$] & 0.003 (Holm) & 58/33 \\
+\textbf{P2}: chmd11 $-$ summary @4000 & pen.\ $\lambda{=}1$ & $\mathbf{+8.9}$ & [$+5.3$, $+12.4$] & $4\times10^{-5}$ (Holm) & 66/28 \\
+chmd11 $-$ summary-fill @4000 & accuracy & $+5.5$ & [$+2.9$, $+8.1$] & $6\times10^{-5}$ & 59/28 \\
+chmd11 $-$ summary-fill @4000 & pen., rule only & $+3.8$ & [$-0.1$, $+7.7$] & 0.059 & 51/40 \\
+chmd11 $-$ chmd5 @4000 & pen.\ $\lambda{=}1$ & $+4.3$ & [$+1.8$, $+6.8$] & $9\times10^{-4}$ & 65/25 \\
+chmd11 $-$ chmd3-list @4000 & pen.\ $\lambda{=}1$ & $-0.9$ & [$-2.1$, $+0.2$] & 0.11 & 22/35 \\
+chmd5 $-$ summary @1400 & pen.\ $\lambda{=}1$ & $+3.0$ & [$-0.0$, $+6.1$] & 0.054 & 47/44 \\
+chmd5 $-$ summary-fill @1400 & pen.\ $\lambda{=}1$ & $+0.8$ & [$-2.0$, $+3.6$] & 0.58 & 44/47 \\
+chmd11 $-$ chmd5 @1400 & pen.\ $\lambda{=}1$ & $+1.4$ & [$-0.3$, $+3.0$] & 0.10 & 42/32 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+H5 and the ablations below (\S\ref{sec:components}) pointed to one change: at loose budgets, do not write; list the
+extracted facts. On the S development set this budget-adaptive memory (\texttt{chmd11}) scored $+10.6$\pp{} over the
+summary at 4{,}000 characters on the penalised score; two other ideas failed there and were dropped (the never-mentioned
+line on top of the slot writer at 1{,}400, $-1.2$\pp; compressing every fact separately, $-15.8$\pp{} at 1{,}400). We then
+pre-registered a fifth test on 100 new personas (H6), pushed to the public repository before they were generated
+(\S\ref{sec:repro}), with the summary that fills its budget as the main comparison, because \texttt{chmd11} uses
+3{,}574 characters and the plain summary only 1{,}991.
+
+Both primary hypotheses held (Table~\ref{tab:h6}). \textbf{P1}: \texttt{chmd11@4000} beats \texttt{summary-fill@4000}
+on the penalised score by $+5.3$\pp{} [$+1.9$, $+8.7$], $p=0.003$ after Holm, 58 personas won and 33 lost; its accuracy
+is $+5.5$\pp{} higher and its wrong-answer rate is the same (9.3\% vs.\ 9.1\%). \textbf{P2}: against the plain summary
+the gain is $+8.9$\pp{} ($p<10^{-4}$). It also beats the slot writer at the same budget by $+4.3$\pp. Two qualifications.
+First, the never-mentioned line adds nothing measurable: the list without it is as good or slightly better
+($-0.9$\pp, $p=0.11$), so the gain comes from listing instead of writing. Second, without paraphrase re-grading the P1
+difference is $+3.8$\pp{} with $p=0.059$; the re-grading was fixed before H6 and applied to all methods, but a reader who
+trusts only the rule scorer would call P1 borderline. At 1{,}400 characters the picture of H5 repeats: $+8.1$\pp{}
+accuracy, $+3.0$\pp{} penalised ($p=0.054$), and no difference from the filled summary on the penalised score.
+
+\subsection{Where the gain comes from}
+
+\begin{table}[t]
+\centering
+\caption{Pooled H3+H4 (160 personas), Gemma reader, rule scoring. Left: accuracy by question type (\%). Right: loss decomposition
+of Eq.~\ref{eq:decomp} on answerable value/list questions (\% of those questions).}
+\label{tab:types}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrrrr|rrr}
+\toprule
+Method & All & Single & Tail & Prev. & Pref. & Hop & Abst. & Wrong & $\ell_{\text{ext}}$ & $\ell_{\text{bud}}$ & $\ell_{\text{read}}$ \\
+\midrule
+chmd-write@1400 (orig.) & 53.9 & 72.1 & 40.4 & 42.5 & 18.8 & 60.0 & 98.3 & 16.4 & 24.8 & 17.8 & 5.9 \\
+chmd2-dense@1400 & 66.5 & 84.9 & 66.8 & 63.1 & 24.5 & 61.3 & 90.3 & 17.6 & 17.5 & 7.4 & 8.8 \\
+\textbf{chmd5@1400} & \textbf{75.1} & 91.0 & 73.7 & 74.2 & 56.0 & 79.2 & 87.0 & 18.6 & 9.3 & 6.6 & 7.5 \\
+summary@1400 & 69.3 & 80.8 & 46.1 & 74.2 & 34.4 & 76.6 & 98.7 & 13.3 & 13.8 & 11.4 & 7.2 \\
+rolling@1400 & 59.4 & 69.2 & 35.5 & 51.6 & 33.1 & 63.1 & 99.4 & 13.0 & 36.8 & 0.0 & 7.0 \\
+\midrule
+chmd5@4000 & 76.4 & 92.4 & 75.6 & 78.9 & 55.3 & 81.1 & 85.7 & 18.2 & 9.3 & 4.5 & 7.9 \\
+summary@4000 & 73.7 & 84.7 & 54.8 & 82.0 & 39.4 & 80.6 & 97.8 & 13.6 & 18.9 & 0.0 & 8.1 \\
+bm25@4000 (retrieval) & 70.0 & 79.2 & 51.6 & 97.8 & 58.8 & 66.9 & 95.2 & 14.8 & 26.0 & 0.0 & 4.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:types} explains the result. The improved extraction lowers $\ell_{\text{ext}}$ from 24.8\% to 9.3\%
+of answerable questions, below the summary's 13.8\%; the slot writer lowers $\ell_{\text{bud}}$ from 17.8\% to 6.6\%.
+The gain is concentrated where a summary is weakest: facts mentioned once ($+27.6$\pp), stated preferences
+($+21.6$\pp) and single facts ($+10.2$\pp). The reading loss is similar for all methods (6--9\%), so the readers are
+not the bottleneck.
+
+The price is abstention. \texttt{chmd5} declines correctly on 87.0\% of unanswerable questions against the summary's
+98.7\%, and gives a wrong answer on 18.6\% of all questions against 13.3\%. A denser memory gives the reader more
+near-miss facts to over-apply. An ablation that grounds every profile line in fact ids and audits it
+(\S\ref{sec:ablation}) restores abstention to 93\% but loses accuracy; \S\ref{sec:h5} tests this trade-off directly.
+
+\subsection{What each component contributes (H4 ablations)}\label{sec:components}
+
+\begin{table}[t]
+\centering
+\caption{Ablations on H4 (100 personas), re-graded, Gemma reader. Extraction v1: original prompt; v2+R: in-passing
+prompt plus recall pass. Writers: \emph{list} = canonical facts by importance, truncated (no writer); \emph{dense} =
+``topic: value'' lines (+ budget filling for v2+R); \emph{slots} = slot writer with filling and empty-slot removal;
+\emph{auto} = slots whose headings the model derives from the facts. Chars: mean length actually used.}
+\label{tab:ablate}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrr|rrrr}
+\toprule
+ & & \multicolumn{4}{c|}{1{,}400 characters} & \multicolumn{4}{c}{4{,}000 characters} \\
+Extraction & Writer & Chars & Acc. & Wrong & Pen.\ $\lambda{=}1$ & Chars & Acc. & Wrong & Pen.\ $\lambda{=}1$ \\
+\midrule
+v1 & list (\texttt{chmd-llm}) & 1387 & 56.1 & 11.3 & 44.8 & 2515 & 70.8 & 13.0 & 57.8 \\
+v1 & dense (\texttt{chmd-dense}) & 874 & 62.3 & 15.7 & 46.6 & 1357 & 64.0 & 16.2 & 47.8 \\
+v1 & slots (\texttt{chmd1-slots5}) & 1249 & 68.3 & 18.9 & 49.4 & 1945 & 68.8 & 18.7 & 50.1 \\
+v2+R & list (\texttt{chmd3-list}) & 1391 & 58.3 & 10.8 & 47.5 & 3487 & \textbf{81.0} & 10.2 & \textbf{70.8} \\
+v2+R & dense (\texttt{chmd3-fill}) & 1262 & 73.3 & 13.0 & 60.4 & 2453 & 77.3 & 12.1 & 65.2 \\
+v2+R & slots (\texttt{chmd5}) & 1309 & \textbf{78.7} & 14.5 & \textbf{64.3} & 2580 & 80.3 & 14.0 & 66.3 \\
+v2+R & auto (\texttt{chmd5-auto}) & 1236 & 72.2 & 12.2 & 60.0 & 2079 & 75.1 & 12.7 & 62.4 \\
+\midrule
+\multicolumn{2}{l}{summary} & 1118 & 71.1 & 9.4 & 61.7 & 1860 & 76.5 & 9.6 & 67.0 \\
+\multicolumn{2}{l}{summary-fill} & 1306 & 72.8 & 10.4 & 62.5 & 3303 & 77.3 & 10.2 & 67.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablate} answers four questions a reviewer asked.
+
+\emph{Does the gain come from filling the budget?} Only a little. The summary uses
+on average 1{,}118 of 1{,}400 and only 1{,}860 of 4{,}000 characters; \texttt{chmd5} uses 1{,}309 and 2{,}580. A summary
+with the same filling step uses 1{,}306 and 3{,}303 characters but gains only $+1.7$\pp{} accuracy at 1{,}400
+($p=0.006$) and $+0.8$\pp{} at 4{,}000, and nothing significant on the penalised score ($+0.8$ at 1{,}400, n.s.). \texttt{chmd5} still leads it by $+5.9$\pp{} in accuracy
+($p<10^{-4}$) and by $+1.8$\pp{} on the penalised score (n.s.). Even \texttt{chmd5@1400}, at 1{,}309 characters, is more
+accurate than \texttt{summary@4000} at 1{,}860 (78.7\% vs.\ 76.5\%).
+
+\emph{Does the slot structure matter, or only the extraction?} Both, but extraction more. With the same slot writer,
+v1 extraction loses $10.5$\pp{} accuracy and $14.9$\pp{} penalised score against v2+R. With the same v2+R extraction,
+slots beat the dense writer by $+5.4$\pp{} accuracy and $+4.0$\pp{} penalised ($p=0.009$) at 1{,}400, and beat a plain
+truncated list by $+20.5$\pp. Slots also produce the most wrong answers in each extraction row.
+
+\emph{Do the slots only work because they mirror the generator's fact types?} The fixed slot list was written while
+looking at errors on synthetic personas whose facts come from a known set of types, so a taxonomy advantage is
+plausible. When the model derives its own headings from the facts (\texttt{chmd5-auto}), accuracy drops by $6.6$\pp{}
+and the penalised score by $4.3$\pp{} ($p=0.005$), though it still matches the summary. The fixed slots are therefore
+worth something on this data, and part of that may be the match with the generator; the LoCoMo replication
+(\S\ref{sec:public}), whose questions follow no such list, is our only evidence beyond it.
+
+\emph{What is the best memory at a loose budget?} At 4{,}000 characters the simplest variant, the canonical v2+R facts
+listed by importance without any writer, is best on both metrics: 81.0\% accuracy with only 10.2\% wrong answers, a
+penalised score of 70.8 against 66.3 for \texttt{chmd5} ($+4.5$\pp, $p=0.006$) and 67.1 for the filled summary ($+3.7$\pp,
+$p=0.06$). At 1{,}400 the same list is poor (58.3\%): importance-ordered truncation drops too much. A writer pays off when
+the budget is tight; when it is loose, a writer mainly adds wrong answers.
+
+\subsection{Public benchmarks}\label{sec:public}
+
+\begin{table}[t]
+\centering
+\caption{Public benchmarks, Gemma reader. LoCoMo: 10 conversations, both speakers, clustered by conversation (exact
+sign-flip). LongMemEval-S: 495 of 500 questions.}
+\label{tab:public}
+\small
+\begin{tabular}{lrr|lrr}
+\toprule
+\multicolumn{3}{c|}{LoCoMo} & \multicolumn{3}{c}{LongMemEval-S} \\
+Method & Acc. & & Method & Acc. & \\
+\midrule
+chmd5@4000 & 37.3 & & chmd5@4000 & 14.9 & \\
+summary@4000 & 28.9 & & summary@4000 & 12.5 & \\
+chmd5@1400 & 30.2 & & chmd5@1400 & 9.1 & \\
+summary@1400 & 26.6 & & summary@1400 & 9.3 & \\
+bm25@4000 & 48.0 & & bm25@4000 & 48.3 & \\
+chmd2-dense + bm25@4000 & 50.0 & & full user history & 43.6 & \\
+\midrule
+\multicolumn{3}{l|}{chmd5$-$summary @4000: $+7.8$ [$+6.0$, $+9.9$], $p$=0.002} &
+\multicolumn{3}{l}{@4000: $+2.4$ [$-0.4$, $+5.3$], $p$=0.13} \\
+\multicolumn{3}{l|}{chmd5$-$summary @1400: $+3.5$ [$+1.0$, $+5.6$], $p$=0.027} &
+\multicolumn{3}{l}{@1400: $-0.2$ [$-2.2$, $+1.8$], $p$=1.0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On LoCoMo the improvement replicates at both budgets (Table~\ref{tab:public}). On LongMemEval it does not reach
+significance, and the more important observation is the level: every static memory scores 9--16\%, while BM25
+retrieval scores 48\% and the full user history 44\%. LongMemEval mostly asks for details of single sessions, which
+no few-thousand-character memory can hold. Static memory and retrieval answer different questions; on LoCoMo,
+adding an earlier \chmd{} profile to BM25 gains $+2.0$\pp{} ($p=0.002$), while adding \texttt{chmd5} loses
+$4.8$\pp{}, which we attribute to its denser profile competing with retrieved evidence for the same budget.
+
+\subsection{History length}\label{sec:length}
+
+The advantage shrinks as histories grow. With 80 conversations per persona (held-out sets) \texttt{chmd5} wins at both
+budgets. With 320 conversations (scale-L, $\approx$240k user characters) it wins at 1{,}400 ($+6.6$\pp) and loses at
+4{,}000 ($-4.3$\pp). With 1{,}280 conversations (scale-XL, $\approx$960k user characters) it loses at 1{,}400 ($-5.2$\pp, n.s.) and
+clearly at 4{,}000 ($-16.8$\pp{} [$-26.0$, $-8.6$], 0 of 6 personas won) on the six personas whose summary baseline
+ran unmodified. For the other six, the recursive summary did not terminate and needed the note-cutting guard
+(\S\ref{sec:limits}); there \texttt{chmd5} is ahead ($+4.5$ and $+4.0$\pp, n.s.), but the guarded summary itself
+scores 11\pp{} lower at 4{,}000 characters, so we do not count these personas as evidence for the method. All twelve
+together: $-0.3$\pp{} at 1{,}400 and $-6.3$\pp{} [$-16.3$, $+4.3$] at 4{,}000. The decomposition locates the failure: \texttt{chmd5} still extracts more
+($\ell_{\text{ext}}$ 16.9\% vs.\ 28.2\%), but its budget loss stays at 26--29\% at \emph{both} budgets, so the
+fixed-slot writer cannot use a larger budget when the canonical list holds over a thousand facts. Whether the plain list of \texttt{chmd11}, which the released tool now uses above
+2{,}000 characters, also holds up on such long histories is untested.
+
+\subsection{Real data: one user, four years}
+
+We ran the tool as released before H6 (slot block plus a per-year history above 2{,}000 characters) on the first author's own history (ChatGPT export plus coding-agent logs, 2023--2026, 2{,}808
+ChatGPT conversations). 307 questions were drafted from the first author's own messages (not from any memory) and
+anchored to a year (``in 2024, \dots''); the first author confirmed the answers. Answers were graded by two LLM judges
+(Llama~3.3 70B and Mistral Small; correct only if both agree; Cohen's $\kappa=0.92$). The baseline is the
+self-description the old assistant gave when asked to summarise what it knows about the user. With a Gemma reader,
+the tool's memory beats that self-description by $+6.5$\pp{} [$+2.3$, $+11.1$] at 4{,}000 characters and $+8.1$\pp{}
+[$+3.6$, $+12.7$] at 16{,}000, and ties at 1{,}400 ($-1.3$, n.s.). Absolute accuracy is low (under 20\%) because the
+questions ask about specific years; BM25 retrieval reaches 46\% and a profile plus retrieval beats the
+self-description by $+20.8$\pp. With $N=1$ and question-level resampling this is a case study, not evidence of
+generality; only aggregate numbers are reported and no conversation content is released.
+
+\subsection{A different extractor family}\label{sec:extractor}
+
+To check that the method does not depend on Gemma, we rebuilt every memory of the first ten H2 personas (fixed by
+id before any result) with Llama~3.3 70B as extractor, merger, writer \emph{and} summary model. \texttt{chmd5}
+beats the Llama summary by $+19.5$\pp{} [$+11.2$, $+28.9$] at 1{,}400 characters with a Gemma reader (9 of 10
+personas) and by $+18.4$\pp{} with a Llama reader; at 4{,}000 characters by $+9.2$ and $+12.3$\pp. The same ten
+personas with Gemma-built memories give $+10.2$ and $+6.1$\pp. Part of the larger gap is the baseline: the Llama
+summary uses only 341 of 1{,}400 and 483 of 4{,}000 characters, while \texttt{chmd5}'s budget-filling call uses
+1{,}356 and 2{,}184. We read this as evidence that the method transfers to another model family, not as a
+larger effect.
+
+\subsection{Ablations}\label{sec:ablation}
+
+Three further changes did not help (S, 30 personas, vs.\ \texttt{chmd5@1400}): a guard that keeps merged facts whose
+details the merge dropped ($+0.0$\pp, equivalent); verifying every L1 fact against its conversation before merging
+($-2.1$, equivalent); and a grounded writer that tags each line with fact ids followed by an audit pass ($-3.2$\pp,
+abstention 93\% vs.\ 86\%). The earlier slot writer without empty-slot removal and budget filling scores 2.5\pp{} (S) and 2.9\pp{} (H) lower.
+Table~\ref{tab:types} shows the development ladder: the new extraction prompt with a dense writer
+(\texttt{chmd2-dense}) gains $+12.6$\pp{} over the original, and the recall pass with the slot writer adds
+$+8.6$\pp.
+
+\paragraph{Cost.} Per persona (H3, 59 personas with complete logs), \texttt{chmd5} uses about 82k input and 18k output
+tokens (two extraction passes, merge, writer), against 12k input and 0.3k output tokens for the summary: roughly seven
+times the input. All computation is offline and done once per history; the cache makes incremental updates cheap.
+
+\section{Limitations}\label{sec:limits}
+
+The central limitation is the trade-off at tight budgets: at 1{,}400 characters the method's accuracy gain does not
+survive a symmetric penalty for wrong answers, and our attempts to fix that (\texttt{chmd10}, the never-mentioned line,
+per-fact compression) failed; only at 4{,}000 characters, by not writing at all, did the method win on that score. The
+never-mentioned topics follow the same kind of personal-topic list as the generator, but the line had no measurable
+effect in H6, so the H6 result does not depend on it. Re-grading uses judge batches whose composition depends on which
+methods are graded together; every comparison in a table comes from one re-grading run. The main evidence is
+synthetic. Facts are stated in templated sentences and assistant turns are generic filler, so
+the extraction task is easier than in real chats; scale-L/XL show that difficulty grows with history length. The
+scorer is rule-based on synthetic data and LLM-judged on real data; we did not run a large human annotation and
+report judge agreement instead. One model family (Gemma) builds every memory in the confirmatory sets; the replication with Llama~3.3 70B as
+extractor, merger and writer (\S\ref{sec:extractor}) covers only 10 personas. For histories of
+$\approx$1M characters the hierarchical summary baseline needed a guard: when a level of chunk notes did not shrink,
+notes are cut to their budget (otherwise the recursion does not terminate); shorter histories are unaffected. The real-data study has a single user, the
+first author. The fixed slot list was designed while looking at errors on synthetic personas whose facts come from a known set of
+types; model-derived headings do worse (\S\ref{sec:components}), so part of the slot writer's advantage may be a match
+with the generator rather than with real users. Paraphrase re-grading uses two LLM judges and was introduced after the
+review; H2--H4 are therefore reported with the rule scorer they were pre-registered with. All experiments ran on one hosted endpoint; outages of individual models
+forced three reader substitutions (the Qwen reader planned for H2 was dropped; the H4 second reader moved from
+Mistral to Llama and then to Phi-4), each recorded as an amendment before the affected outputs existed.
+
+\section{Reproducibility, data and ethics}\label{sec:repro}
+
+Code (tool, generator, pipeline, analysis) and the five pre-registrations (H2--H6) are public; the synthetic data are
+regenerated exactly from the released generator and seeds. Each pre-registration's SHA-256 hash and UTC time were
+recorded locally when it was written. For H2--H4 the files were first committed publicly only after the experiments,
+so the public commit does not by itself prove the order, and we say so plainly; in addition, the last paragraph of the
+H4 file (a note that the Phi-4 second reader would read only the methods of the pre-registered comparisons) was
+appended while the Phi-4 reads were running and without a new hash being logged. H5 and H6 fix this: their pre-registrations
+and frozen code were pushed to the public repository as commits \texttt{076a9b3a} and \texttt{1ded4118}, recorded by
+GitHub's server at 2026-11-29 10:03:06 and 20:40:18 UTC, and each set's 100 personas were generated afterwards (data
+files created 10:03:33 and 20:40:52 UTC). The model-call cache (every prompt and
+reply of the synthetic and public-benchmark runs, about 0.5\,GB) is available on request; replaying it reproduces
+every run without model calls. A script recomputes every table from raw rows; re-scoring all 358{,}438 stored
+synthetic answers with the rule scorer reproduces every stored correctness flag; the 4{,}720 answers the two judges
+re-graded are kept in separate files with both verdicts, and \texttt{benchmarks/migration/review.py} recomputes every
+re-graded table.
+The first author's own conversations are not released; only aggregate numbers are reported. The software and experiment
+scripts were developed with the help of AI coding assistants; all reported numbers come from the released scripts.
+
+\paragraph{Author contributions.} R.T.\ and E.Z.\ developed the research question and the method together,
+built the tool and the experiment code, and ran and analysed the experiments. R.T.\ wrote the paper; the
+real-data case study uses R.T.'s own history.
+
+\begin{thebibliography}{99}\small
+\bibitem{packer2023memgpt} C.~Packer, S.~Wooders, K.~Lin, V.~Fang, S.~G.~Patil, I.~Stoica, J.~E.~Gonzalez.
+MemGPT: Towards LLMs as operating systems. arXiv:2310.08560, 2023.
+\bibitem{park2023generative} J.~S.~Park, J.~C.~O'Brien, C.~J.~Cai, M.~R.~Morris, P.~Liang, M.~S.~Bernstein.
+Generative agents: Interactive simulacra of human behavior. In \emph{UIST}, 2023.
+\bibitem{zhong2024memorybank} W.~Zhong, L.~Guo, Q.~Gao, H.~Ye, Y.~Wang. MemoryBank: Enhancing large language models
+with long-term memory. In \emph{AAAI}, 2024.
+\bibitem{chhikara2025mem0} P.~Chhikara, D.~Khant, S.~Aryan, T.~Singh, D.~Yadav. Mem0: Building production-ready AI
+agents with scalable long-term memory. arXiv:2504.19413, 2025.
+\bibitem{maharana2024locomo} A.~Maharana, D.-H.~Lee, S.~Tulyakov, M.~Bansal, F.~Barbieri, Y.~Fang. Evaluating
+very long-term conversational memory of LLM agents. In \emph{ACL}, 2024.
+\bibitem{wu2025longmemeval} D.~Wu, H.~Wang, W.~Yu, Y.~Zhang, K.-W.~Chang, D.~Yu. LongMemEval: Benchmarking chat
+assistants on long-term interactive memory. In \emph{ICLR}, 2025.
+\bibitem{lewis2020rag} P.~Lewis et~al. Retrieval-augmented generation for knowledge-intensive NLP tasks. In
+\emph{NeurIPS}, 2020.
+\bibitem{robertson2009bm25} S.~Robertson, H.~Zaragoza. The probabilistic relevance framework: BM25 and beyond.
+\emph{Foundations and Trends in Information Retrieval}, 3(4), 2009.
+\bibitem{liu2024lost} N.~F.~Liu, K.~Lin, J.~Hewitt, A.~Paranjape, M.~Bevilacqua, F.~Petroni, P.~Liang. Lost in the
+middle: How language models use long contexts. \emph{TACL}, 12, 2024.
+\end{thebibliography}
+
+\appendix
+\sloppy
+\section{Method details}\label{app:method}
+
+This appendix gives every parameter and prompt of the frozen method \texttt{chmd5} and of the variants used in the
+ablations, as implemented in \texttt{src/ctxport/distill.py} and \texttt{benchmarks/migration/pipeline.py}. Where a
+prompt contains a Chinese example it is marked \emph{[Chinese in the original]} and translated.
+
+\subsection{Pipeline overview}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.95\linewidth}@{}}
+\toprule
+\textbf{Algorithm 1} \texttt{chmd5}$(H, B)$ \\
+\midrule
+1.\ For each conversation $c\in H$: $x_c \leftarrow \textsc{Lean}(c)$ \hfill (A.2) \\
+2.\ Pack $\{x_c\}$ into groups $G_1,\dots,G_m$ ($\le 12$ conversations, $\le 20{,}000$ characters each) \\
+3.\ For each group: $\text{cards} \mathrel{+}= \textsc{Extract}(G_j)$ (one call, JSON); conversations whose card is
+missing are retried one per call \hfill (A.3) \\
+4.\ For each group: $\text{cards} \mathrel{+}= \textsc{Recall}(G_j, \text{cards})$ (one call: only what the first pass missed) \\
+5.\ $F \leftarrow$ durable L1 facts with ids $f_1,\dots,f_n$, each with its conversation date \\
+6.\ $C \leftarrow \textsc{Merge}(F)$: string pre-merge, then LLM merge per category; assert
+$\bigcup_{c\in C}\text{covers}(c)=\{f_1..f_n\}$, restoring any dropped $f_i$ verbatim \hfill (A.4) \\
+7.\ $L \leftarrow$ facts of $C$ sorted by importance $w(c)$, listed as ``\texttt{- [YYYY-MM] (xN) text}'' up to 40{,}000
+characters \hfill (A.5) \\
+8.\ $Z \leftarrow \textsc{DropEmpty}(\textsc{Fit}(\textsc{SlotWriter}(L, B), B))$ \hfill (A.6) \\
+9.\ If $|Z| < 0.85B$: $Z \leftarrow \textsc{Fill}(Z, C, B)$ if it is longer \hfill (A.7) \\
+10.\ \textbf{return} $\textsc{DropEmpty}(Z)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Model calls: $2m$ extraction calls, $\lceil |C_k|/120\rceil$ merge calls per category $k$, one writer call
+and at most one fill call. All calls use temperature 0, at most 16{,}000 output tokens, and the system prompt
+\emph{``You are a careful assistant. Ignore any account, email, user name, environment or path details supplied by
+the client software itself [\dots]. Everything you know about the person is in the user's message [\dots]. Do not use
+tools.''} followed by the task prompt. Reasoning traces (text up to \texttt{</think>}) are removed from replies.
+Every reply is cached by SHA-256 of (model, system prompt, prompt).
+
+\subsection{Input preparation (\textsc{Lean})}
+
+Only user and assistant messages are kept. Each user message is reduced as follows: a fenced code block becomes one
+marker giving its language, line count and first statement; a Python traceback becomes a marker with its last line;
+a run of four or more code or log lines becomes one marker with the first line; a message longer than 400 characters
+keeps its first 250 and last 120 characters with an omission marker. Duplicate user messages are dropped. The first six
+assistant replies of a conversation are kept, each cut to 160 characters (context only). Secrets (API keys, tokens,
+passwords in URLs and similar patterns) are masked by regular expressions before anything leaves the machine. Lines
+are numbered \texttt{[k] USER: \dots} so facts can cite evidence. If a conversation still exceeds 3{,}500 characters,
+the first six and last four messages and every user message that matches a self-statement pattern (``I am'', ``I
+work'', ``my'', ``I prefer'', and Chinese equivalents) are kept, the rest replaced by an omission marker.
+
+\subsection{L1 extraction and the recall pass}
+
+The extraction prompt asks for one ``episode card'' per conversation, in JSON:
+\begin{quote}\small\ttfamily\raggedright
+\{"cards": [\{"id": "C1", "summary": "1-2 sentences", "facts": [\{"text": "...", "category":
+"identity|work|study|preference|project|tooling|goal|constraint|general", "evidence": [message numbers],
+"durable": true\}]\}]\}
+\end{quote}
+Its rules (v2, used by \texttt{chmd2-*} and \texttt{chmd5}): one card per conversation id; facts about the user only,
+from what the user said or confirmed, assistant text being context only; one atomic fact per item in the third person;
+for code or translation conversations record what the user was building or what kind of text it was, not its details;
+\emph{facts mentioned in passing count, often more than the task} (``my sister Iris just became a pharmacist, help me
+write her a card'' $\rightarrow$ ``The user's sister Iris is a pharmacist''), naming the relation and person, and the
+same for places lived or visited, pets, allergies, instruments, languages, devices, schools, employers and routines;
+\emph{skip hypotheticals, wishes, other people's plans and negated statements}; \texttt{durable:false} only for the
+task itself; never record passwords, keys, account numbers, exact addresses, or health, sexual or criminal information.
+The v1 prompt (original \chmd) lacks the two emphasised rules and marks ``one-off task details'' as non-durable.
+A card's facts are kept if 4--500 characters long and not matched by the sensitive-content filter.
+
+The \emph{recall pass} shows each group again, each conversation followed by ``ALREADY EXTRACTED:'' and its current
+facts, and asks for facts the conversation states but the list misses (things mentioned in passing, every item of a
+list, previous values, stated answer preferences), with the same exclusions and ``do not repeat facts already
+listed''. Returned facts are appended to the card.
+
+\subsection{L2 merge with a coverage invariant}
+
+\emph{Pre-merge (no model).} Facts are visited newest first; a fact joins an existing group of the same category when
+the overlap of their character-bigram sets (whitespace removed, lower-cased) is at least 0.85 of the smaller set;
+counts and sources are added and the earliest date kept. \emph{LLM merge.} Per category, groups are sent in batches of
+120 as \texttt{id (first--last, $\times$count): text} with the prompt: \emph{``Merge facts that say the same thing or
+where one implies the other; keep every specific detail. If facts conflict, keep the most recent one and mention the
+change briefly. EVERY input id must appear in exactly one `covers' list. Do not drop facts; do not invent facts.''}
+Each returned fact takes the union of its members' covers, sources, counts and date range. \emph{Invariant.} Any
+group id the reply did not cover is restored verbatim, and the code asserts that the canonical facts together cover
+every L1 id; a batch whose reply does not parse is restored whole.
+
+\subsection{Importance and listing}
+
+Where length is limited, canonical facts are ranked by
+\[ w(c)=\frac{\sqrt{\text{count}(c)}\cdot(2\text{ if confirmed by the user, else }1)}{1+\text{age}(c)/180\text{ days}}, \]
+where age is measured from the last mention. The writer receives facts in this order as
+\texttt{- [YYYY-MM] (xN) text}, up to 40{,}000 characters.
+
+\subsection{Slot writer}
+
+The writer prompt (\texttt{SLOTS\_PROMPT\_V5}) reads, in full:
+\begin{quote}\small
+Below is a list of canonical facts about a user, each with the month it was last mentioned and how many times it came
+up (xN). Write the memory a NEW assistant will receive as its only knowledge of this user. Hard limit: $\{B\}$
+characters; use most of it. Fill these slots IN THIS ORDER, one line each, terse ``slot: value'' (skip a slot only when
+no fact supports it): Name $|$ Lives (now; before, with months) $|$ Grew up / hometown $|$ Education $|$ Job and
+employer (now; before) $|$ Main project now (and its language/stack; earlier projects) $|$ Family \& friends
+(relation, name, their job/city) $|$ Own pets $|$ Allergies / diet $|$ Sports \& hobbies (now; before) $|$ Favourite
+food $|$ Languages spoken $|$ Devices, OS, editor, main programming language (now; before) $|$ How they want answers
+(style, language; now; before, with months) $|$ Places travelled $|$ Plans \& goals $|$ Other durable facts. Rules:
+only facts about the USER go in the user's slots; facts about other people go only under Family \& friends with the
+person named. Where a value changed, ALWAYS keep the previous one with its month (``now Lyon (2026-02); before
+Oslo''). List every item of lists (all places, all languages). Things the user merely asked for help with (topics of
+one-off tasks) are NOT interests; leave them out unless room is left over. A slot with no supporting fact is LEFT OUT
+entirely: never write ``none'', [Chinese for ``none''], ``not mentioned'' or ``unknown''. Likes and favourites only
+when the user said so (cooking or asking about something is not a favourite). Never put contradicting facts in one
+line; prefer the one stated more often or more recently. Do not invent anything.
+\end{quote}
+\textsc{Fit} truncates to $B$ characters. \textsc{DropEmpty} removes every line of the form ``\emph{label}:'' followed by
+nothing or by a placeholder (none, nothing, no, n/a, unknown, not mentioned/specified/stated/known/listed/given, or
+the Chinese equivalents), because a reader treats ``Allergies: none'' as a claim.
+
+\subsection{Budget filling}
+
+If the draft uses less than 85\% of $B$, a canonical fact counts as \emph{covered} when at least 60\% of its content
+words (Latin words of four or more letters, or runs of two or more CJK characters, excluding ``user'') occur in the
+draft. Uncovered facts, by importance, up to 20{,}000 characters, are sent with the draft and the prompt: \emph{``Rewrite
+the memory so it keeps everything it has AND adds as many of the missing facts as fit, in the same terse style, merging
+into existing lines where they belong. Keep previous values of things that changed, with months. Hard limit $B$;
+aim for $0.9B$+. Do not invent anything.''} The result replaces the draft only if it is longer. The coverage test only
+decides which facts to offer; the model decides what to keep.
+
+\subsection{Prompts added after the review}
+
+\emph{Attribution pass} (\texttt{chmd10}; the profile and the fact listing follow the prompt):
+\begin{quote}\small Below is a profile of a USER, one ``slot: value'' line each, and then the facts it was written from. Each user slot answers a question about the USER (``my pet'', ``what am I allergic to'', ``my favourite food'', ``my sister''). Check every value: - A value about ANOTHER person or their things (a neighbour's parrot, a roommate's favourite dish, a friend's job)   does not belong in a user slot: move it to one line ``Other people: ...'' with the relation named. - A value that only resembles the slot does not belong there: avoiding or not eating something is not an allergy;   cooking, ordering or asking about a dish is not a favourite food; a place visited is not a hometown; a language the   user speaks is not their reply preference. Move such values to ``Other durable facts'' in plain words. - Keep every other value exactly as it is, with its months. Do not delete facts, do not add facts. Hard limit $\{B\}$ characters. Output only the corrected profile lines.\end{quote}
+\texttt{chmd10} also renames two slots: ``Languages spoken'' becomes ``Languages the user speaks'' and ``How they want answers
+(style, language; \dots)'' becomes ``How they want the assistant to answer (style; reply language; \dots)''.
+
+\emph{Model-derived headings} (\texttt{chmd5-auto}): in the slot prompt the fixed slot list is replaced by:
+\begin{quote}\small First choose 8 to 16 short headings that fit THESE facts (do not use a predefined list; derive them from what the facts are about), then write one line per heading, terse ``heading: value''.\end{quote}
+
+\emph{Summary budget filling} (\texttt{summary-fill}), sent with the summary and the same source text or notes the summary
+was written from, when the summary uses less than 85\% of the budget:
+\begin{quote}\small You are extending a memory about a user. Below: the CURRENT MEMORY ($\{U\}$ of $\{B\}$ characters), then the SOURCE (the user's messages or notes about them). Rewrite the memory so it keeps everything it has AND adds as many further durable facts about the user from the source as fit. Hard limit $\{B\}$ characters; aim for $\{0.9B\}$+. Do not invent anything. Output only the memory text.\end{quote}
+
+\emph{Paraphrase re-grading} (two judges, batches of 20; each item gives the question, the gold forms, the trap values and
+the answer):
+\begin{quote}\small You check answers in a memory test about one person. For each item: the question, the GOLD answer (several acceptable forms separated by `` / ''), values that must NOT appear (TRAPS, may be empty), and a model's ANSWER. Say ``same'' only if the answer states the same fact as the gold answer (wording, language and paraphrase may differ; for a list every gold item must be present and no other item) and contains no trap value. Otherwise say ``different'' (also when partly wrong, vaguer, or a different value). Return ONLY JSON \texttt{\{"grades": \{"<id>": "same|different"\}\}}.\end{quote}
+
+\emph{Never-mentioned topics} (\texttt{chmd11}; the canonical facts follow, numbered c1, c2, \dots{} by importance):
+\begin{quote}\small Below are facts about a user, each with an id like c12. For EVERY topic in this list, give the ids of the facts that state it about the USER themselves, in any language (facts about other people, hypotheticals, wishes and negated statements do not count): name; where they live; hometown; education; job; current project; sister; brother; parents; partner; children; own pets; allergies; diet; sports and hobbies; favourite food; languages spoken; musical instruments; devices and tools; preferred answer style; preferred reply language; places travelled; plans. Return ONLY JSON \texttt{\{"topics": \{"<topic>": ["c12", ...], ...\}\}} with every topic as a key; use an empty list only when you have checked every fact and none states it.\end{quote}
+The line appended to the memory is ``Never mentioned by the user (answer UNKNOWN if asked): \emph{topics}.'' with the
+topics that cite no id, in the order of the list; it is omitted if every topic is supported or the reply does not parse.
+
+\subsection{Variants used in the ablations}
+
+\begin{center}
+\small
+\begin{tabular}{@{}llp{0.42\linewidth}@{}}
+\toprule
+Name & L1 extraction & Writer \\
+\midrule
+\texttt{chmd-write} (original \chmd) & v1 prompt & free-prose writer \\
+\texttt{chmd-llm} & v1 & none: canonical facts by importance, truncated to $B$ \\
+\texttt{chmd-dense} & v1 & dense writer: terse ``topic: value'' lines, lists gathered \\
+\texttt{chmd2-dense} & v2 (in-passing rules) & dense writer \\
+\texttt{chmd3-list} & v2 + recall pass & none: canonical facts truncated to $B$ \\
+\texttt{chmd3-fill} & v2 + recall pass & dense writer + budget filling \\
+\texttt{chmd1-slots5} & v1 & slot writer + budget filling + empty-slot removal \\
+\texttt{chmd5} & v2 + recall pass & slot writer + budget filling + empty-slot removal \\
+\texttt{chmd5-auto} & v2 + recall pass & as \texttt{chmd5}, headings chosen by the model \\
+\texttt{chmd6/7/8} & as \texttt{chmd5} & + merge guard / + L1 verification / grounded writer + audit \\
+\texttt{chmd10} & v2 + recall pass & \texttt{chmd5} with two slot names clarified + attribution pass \\
+\texttt{summary-fill} & --- & summary + one budget-filling call from the same source \\
+\texttt{chmd11} & v2 + recall pass & $B\le2000$: \texttt{chmd5}; otherwise canonical facts by importance (no writer); + never-mentioned line \\
+\texttt{chmd12} (failed) & v2 + recall pass & every fact compressed to a short attributed phrase, listed; + never-mentioned line \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Baselines, reader and scoring}
+
+\emph{Summary.} The user's messages, one per line as \texttt{[YYYY-MM-DD] text}, are split at line boundaries into
+chunks of at most 40{,}000 characters; each chunk is turned into dated notes of at most
+$\max(2000,\min(8000, 8B/\#\text{chunks}))$ characters (\emph{``dense notes of every fact about the user \dots\ when a
+fact changes, keep both values with dates''}); notes are re-chunked until they fit, then one call writes the profile
+(\emph{``Keep concrete, specific facts \dots\ give the current value and the previous one with dates''}), truncated to
+$B$. If a level of notes is not shorter than 80\% of its input, notes are cut to their budget (needed only on
+scale-XL). \emph{Rolling.} The history is split into four time slices; the profile is written from the first and updated
+with each later slice (\emph{``add new facts, update values that changed, keep the previous value with dates''}).
+\emph{Reader.} The reader receives \texttt{NOTES: <<< $Z$ >>>} and up to 60 questions, with: \emph{``Answer every question
+from the notes only, as briefly as possible. If the notes do not say, answer exactly UNKNOWN. If the notes give an older
+and a newer value, `current'/`now' means the newer one. Return ONLY a JSON object mapping each question id to its
+answer.''} A reply that does not parse is retried once and otherwise counts as wrong. \emph{Scoring} (synthetic):
+value questions need one gold alias and no trap value; lists need every gold item and no other value from the same
+pool; counts compare the first number; abstention questions need a refusal (``UNKNOWN'', ``don't know'', ``not
+mentioned'', and Chinese equivalents). A reply counts as an abstention when it matches that refusal pattern.
+
+\end{document}

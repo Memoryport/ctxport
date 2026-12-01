@@ -1,0 +1,94 @@
+{
+ "root_sha256": "e6cf7a4f443a29bb20c60bfb15c4a17960981e01cd60d1a18ad53cf41b194693",
+ "per_backend": {
+  "claude:haiku": {
+   "calls": 3543,
+   "input_tokens": 27356836,
+   "output_tokens": 8332311,
+   "first": "2026-11-27T06:29:57Z",
+   "last": "2026-11-28T03:13:50Z",
+   "with_receipt": 0
+  },
+  "claude:sonnet": {
+   "calls": 861,
+   "input_tokens": 7930227,
+   "output_tokens": 338185,
+   "first": "2026-11-27T06:34:06Z",
+   "last": "2026-11-27T08:16:52Z",
+   "with_receipt": 0
+  },
+  "codex:gpt-6-luna": {
+   "calls": 365,
+   "input_tokens": 7712742,
+   "output_tokens": 63414,
+   "first": "2026-11-27T21:22:39Z",
+   "last": "2026-11-27T21:52:30Z",
+   "with_receipt": 0
+  },
+  "ollama:qwen3.5-9b-uncensored-aggressive:latest": {
+   "calls": 173,
+   "input_tokens": 228387,
+   "output_tokens": 107950,
+   "first": "2026-11-27T06:30:35Z",
+   "last": "2026-11-28T00:18:57Z",
+   "with_receipt": 0
+  },
+  "spur:spur-chat-large": {
+   "calls": 7829,
+   "input_tokens": 12235874,
+   "output_tokens": 1825508,
+   "first": "2026-11-28T03:46:41Z",
+   "last": "2026-11-29T23:06:22Z",
+   "with_receipt": 2713
+  },
+  "spur:spur-gemma4": {
+   "calls": 87552,
+   "input_tokens": 294420829,
+   "output_tokens": 75984841,
+   "first": "2026-11-28T03:19:45Z",
+   "last": "2026-11-29T22:51:13Z",
+   "with_receipt": 32201
+  },
+  "spur:spur-glm-5-3": {
+   "calls": 56,
+   "input_tokens": 2140513,
+   "output_tokens": 287442,
+   "first": "2026-11-28T03:05:57Z",
+   "last": "2026-11-29T08:47:26Z",
+   "with_receipt": 0
+  },
+  "spur:spur-mistral-small": {
+   "calls": 1480,
+   "input_tokens": 2771508,
+   "output_tokens": 382736,
+   "first": "2026-11-28T20:48:20Z",
+   "last": "2026-11-29T02:40:58Z",
+   "with_receipt": 43
+  },
+  "spur:spur-phi4": {
+   "calls": 2607,
+   "input_tokens": 4177795,
+   "output_tokens": 613180,
+   "first": "2026-11-29T03:24:33Z",
+   "last": "2026-11-29T23:26:10Z",
+   "with_receipt": 2607
+  },
+  "spur:spur-qwen2.5-32b": {
+   "calls": 632,
+   "input_tokens": 1789058,
+   "output_tokens": 196151,
+   "first": "2026-11-28T04:00:24Z",
+   "last": "2026-11-28T21:50:59Z",
+   "with_receipt": 0
+  },
+  "spur:spur-reason": {
+   "calls": 1,
+   "input_tokens": 158,
+   "output_tokens": 245,
+   "first": "2026-11-28T03:19:45Z",
+   "last": "2026-11-28T03:19:45Z",
+   "with_receipt": 0
+  }
+ },
+ "note": "Cached replies are de-duplicated by (backend, system, prompt); the provider bill also counts retries and failed calls, so billed requests >= cached calls."
+}
