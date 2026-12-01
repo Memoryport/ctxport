@@ -28,7 +28,7 @@ official exports / local session files / local databases
 ## Paper
 
 **Where Personal Memory Is Lost When Moving Between AI Assistants, and a Structured Memory That Loses Less**
-Ray Tian & Chenghao Zuo
+Ray Tian & Eric Zuo
 
 The migration study behind ctxport. We measure how much personal memory is lost when a user moves between AI assistants, and decompose the loss into three stages — extraction, budget, and reading. The hypotheses were pre-registered and hash-logged before the runs; the headline results were replicated on a held-out set of 160 synthetic personas, with comparisons against LoCoMo and LongMemEval.
 

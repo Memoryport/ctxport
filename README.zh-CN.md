@@ -28,7 +28,7 @@ ctxport 不靠模型回忆，而是**直接解析各平台的原始数据**：
 ## 论文
 
 **Where Personal Memory Is Lost When Moving Between AI Assistants, and a Structured Memory That Loses Less**
-Ray Tian & Chenghao Zuo
+Ray Tian & Eric Zuo
 
 ctxport 背后的迁移损失研究：量化用户在不同 AI 助手之间迁移时丢失了多少个人记忆，并把损失分解为提取、预算、阅读三个阶段。假设在运行前已预注册并做了哈希存证；主要结果在 160 个合成 persona 的留出集上复现，并与 LoCoMo、LongMemEval 做了对照。
 
