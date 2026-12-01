@@ -650,7 +650,8 @@ def cmd_distill(args) -> int:
                 info(f"{args.agent}: {r['batches_run']} batches run, {r['batches_failed']} failed, {r['imported']} cards")
             writer = D.agent_writer(args.agent) if args.agent in ("claude-code", "codex") else None
             res = D.run(s, None, args.platform, args.limit, polish=False, progress=info, writer=writer,
-                        recall=args.recall and writer is not None)
+                        recall=args.recall and writer is not None,
+                        renderer=args.renderer)
         elif not args.api:
             info("Choose how to distil (no API key needed):\n"
                  "  ctxport distill --agent claude-code   run your Claude Code (or --agent codex) batch by batch\n"
@@ -681,7 +682,7 @@ def cmd_distill(args) -> int:
                 if input("Send this to the model? [y/N] ").strip().lower() not in ("y", "yes"):
                     return 1
             res = D.run(s, client, args.platform, args.limit, polish=not args.no_polish, progress=info,
-                        recall=args.recall)
+                        recall=args.recall, renderer=args.renderer)
         lg = res["log"]
         print(f"profile: {res['profile']} ({res['chars']:,} characters)\n"
               f"conversations {lg['conversations']} · cards new {lg['cards_new']} cached {lg['cards_cached']} "
@@ -972,6 +973,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--agent", choices=["claude-code", "codex", "folder"],
                    help="let your own agent write the cards (no API key)")
     p.add_argument("--api", action="store_true", help="advanced: use the endpoint configured with `ctxport llm set`")
+    p.add_argument("--renderer", choices=["legacy", "achmd"], default="legacy",
+                   help="profile renderer: legacy (default) or the experimental A-CHMD budget optimizer (docs/achmd)")
     p.add_argument("--no-recall", dest="recall", action="store_false",
                    help="skip the second pass that finds facts the first one missed (on by default: it is part of "
                         "the method evaluated in docs/paper; it about doubles the extraction usage)")

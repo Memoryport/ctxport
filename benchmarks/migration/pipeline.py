@@ -908,3 +908,92 @@ def judge(q: dict, answer) -> dict:
     t = MS.norm(answer)
     r["abstained"] = bool(MS.ABSTAIN.search(t))
     return r
+
+
+# --- A-CHMD upstream: information-preserving L0 + structured extraction (l0s) ------------------------------------
+def struct_cards(p: Persona, extractor: str, log=None) -> dict:
+    """Cards from achmd.preprocess (no length drops) + achmd.extract (structured, evidence-validated). Cached as
+    cards-<tag>-l0s.json: {conversation id: {"facts": [...], "date": ts, "audit": {...}}}."""
+    from dataclasses import asdict
+    from ctxport.achmd import extract as AX
+    from ctxport.achmd.preprocess import preprocess
+    path = p.dir / f"cards-{_tag(extractor)}-l0s.json"
+    cards = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    todo, chunks = [c for c in p.convs if c.id not in cards], []
+    audits = {}
+    for conv in todo:
+        chs, audit = preprocess(conv)
+        audits[conv.id] = asdict(audit)
+        chunks += [(conv, ch) for ch in chs]
+    facts = {conv.id: [] for conv in todo}
+    failed = set()
+
+    def call(group):
+        def chat(system, user):
+            r = llm.call(extractor, user, system=llm.STRICT + " " + system)
+            if log is not None and not r.get("cached"):
+                log["input"] += r["usage"]["input"]
+                log["output"] += r["usage"]["output"]
+                log["calls"] += 1
+            return r["text"]
+        return group, AX.extract_group([ch for _, ch in group], chat)
+
+    groups = AX.pack([ch for _, ch in chunks])
+    pairs, i = [], 0
+    for g in groups:
+        pairs.append(chunks[i:i + len(g)])
+        i += len(g)
+    for attempt in range(2):
+        with ThreadPoolExecutor(PARALLEL) as ex:
+            results = list(ex.map(call, pairs))
+        retry = []
+        for group, got in results:
+            for k, (conv, ch) in enumerate(group):
+                if k in got:
+                    facts[conv.id] += got[k]
+                    failed.discard((conv.id, ch.index))
+                else:
+                    failed.add((conv.id, ch.index))
+                    retry.append([(conv, ch)])
+        if not retry:
+            break
+        pairs = retry
+    for conv in todo:
+        cards[conv.id] = {"facts": facts[conv.id], "date": conv.updated_at or conv.created_at,
+                          "audit": audits.get(conv.id, {}),
+                          "failed_chunks": sorted(i for cid, i in failed if cid == conv.id)}
+    path.write_text(json.dumps(cards, ensure_ascii=False), encoding="utf-8")
+    return cards
+
+
+def canonical_struct(cards: dict, merger: str, log=None) -> list:
+    """L2 for structured cards: durable, user-confirmed facts → CHMD merge (id-coverage invariant) → structured
+    fields re-attached when every covered source agrees (otherwise left to the schema's text parser)."""
+    facts = []
+    for cid, card in cards.items():
+        for f in card.get("facts", []):
+            if not f.get("durable", True):
+                continue
+            facts.append({**f, "sources": [cid], "first": card.get("date"), "last": card.get("date"), "count": 1})
+    for i, f in enumerate(facts, 1):
+        f["id"] = f"f{i}"
+    by_id = {f["id"]: f for f in facts}
+    chat = None
+    if merger:
+        def chat(system, user):
+            r = llm.call(merger, user, system=llm.STRICT + "\n\n" + system)
+            if log is not None and not r.get("cached"):
+                log["input"] += r["usage"]["input"]
+                log["output"] += r["usage"]["output"]
+                log["calls"] += 1
+            return r["text"]
+    canon = D.merge_facts(facts, chat, D.RunLog())
+    for c in canon:
+        src = [by_id[x] for x in c.get("covers", []) if x in by_id]
+        for key in ("subject", "relation", "who", "polarity", "modality"):
+            vals = {s.get(key) for s in src}
+            if len(vals) == 1 and next(iter(vals)) not in (None, ""):
+                c[key] = next(iter(vals))
+        if any(s.get("change") for s in src):
+            c["change"] = next(s["change"] for s in src if s.get("change"))
+    return canon

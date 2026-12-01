@@ -833,7 +833,7 @@ def out_dir() -> Path:
 def run(store: Store, client=None, platform: Optional[str] = None, limit: Optional[int] = None,
         polish: bool = True, progress: Optional[Callable[[str], None]] = None,
         writer: Optional[Callable[[str, str], str]] = None, recall: bool = True,
-        merge_guard: bool = False) -> dict:
+        merge_guard: bool = False, renderer: str = "legacy") -> dict:
     """Full pipeline. `client` is an LLMClient (or anything with .chat(messages) and .model / .usage);
     None = only cached cards and deterministic L2/L3."""
     log = RunLog(model=getattr(client, "model", "") or "")
@@ -856,7 +856,13 @@ def run(store: Store, client=None, platform: Optional[str] = None, limit: Option
     write = writer or (chat if polish else None)
     sizes = {"short": 1400, **PROFILE_SIZES}
     rendered = {k: render_years(canon, n) for k, n in sizes.items()}
-    if write is not None:
+    if renderer == "achmd":
+        # experimental A-CHMD renderer: deterministic budget optimization, no model call (docs/achmd)
+        from .achmd import Config as _ACfg, build as _abuild
+        ref = max((c.get("last") or 0) for c in canon) if canon else None
+        built = {k: _abuild(canon, n, _ACfg(reference_time=ref)) for k, n in sizes.items()}
+        rendered = {k: (t, r.facts_chosen / max(1, len(canon))) for k, (t, r) in built.items()}
+    elif write is not None:
         if progress:
             progress(f"writing profiles ({', '.join(f'{k} {n}' for k, n in sizes.items())} chars)")
         rendered = {k: (write_profile(canon, n, write, log), rendered[k][1]) for k, n in sizes.items()}
@@ -864,6 +870,7 @@ def run(store: Store, client=None, platform: Optional[str] = None, limit: Option
     tiers = rendered
     log.coverage = {"full": round(cov, 4), "chatgpt_1400": round(short_cov, 4),
                     **{k: round(v[1], 4) for k, v in tiers.items()}}
+    log.coverage["renderer"] = "achmd-1" if renderer == "achmd" else "legacy"
     log.usage = dict(getattr(client, "usage", {}) or {})
     d = ensure_private_dir(out_dir())
     stamp = time.strftime("%Y%m%d-%H%M%S")

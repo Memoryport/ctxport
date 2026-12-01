@@ -224,6 +224,72 @@ def add_v12(p: P.Persona, extractor: str, out: Path) -> dict:
     return d
 
 
+ACHMD_VARIANTS = {   # name -> Config kwargs (A-CHMD, deterministic, no model calls)
+    "achmd": {},
+    "achmd-legacyU": {"utility": "legacy"},
+    "achmd-uniformU": {"utility": "uniform"},
+    "achmd-flat": {"layout": "flat", "header": False},
+    "achmd-full": {"reps": "full"},
+    "achmd-greedy": {"solver": "greedy"},
+    "achmd-abst": {"unknown": "abstain"},
+    "achmd-lam0": {"lam": 0.0},
+    "achmd-lam3": {"lam": 3.0},
+}
+
+
+def add_v13(p: P.Persona, extractor: str, out: Path) -> dict:
+    """A-CHMD variants on the recall-pass canonical facts (the same L1/L2 as chmd5/chmd11)."""
+    from ctxport.achmd import Config, build
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v13"):
+        return d
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    ref = max((c.get("last") or 0) for c in canon3) if canon3 else None
+    d.setdefault("achmd_reports", {})
+    for name, kw in ACHMD_VARIANTS.items():
+        for b in (1400, 2000, 4000):
+            text, rep = build(canon3, b, Config(reference_time=ref, **kw))
+            d["contexts"][f"{name}@{b}"] = text
+            d["achmd_reports"][f"{name}@{b}"] = {k: getattr(rep, k) for k in
+                                                 ("config_hash", "facts_eligible", "facts_chosen", "representations",
+                                                  "chars", "objective", "repaired", "issues")}
+    d["_v13"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def add_v14(p: P.Persona, extractor: str, out: Path) -> dict:
+    """A-CHMD with its own upstream: information-preserving L0 + structured extraction (one pass, no recall)."""
+    from ctxport.achmd import Config, build
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v14"):
+        return d
+    d["cost"]["l1_l0s"] = {"input": 0, "output": 0, "calls": 0}
+    d["cost"]["l2_l0s"] = {"input": 0, "output": 0, "calls": 0}
+    cards = P.struct_cards(p, extractor, log=d["cost"]["l1_l0s"])
+    canon = P.canonical_struct(cards, extractor, log=d["cost"]["l2_l0s"])
+    ref = max((c.get("last") or 0) for c in canon) if canon else None
+    d.setdefault("achmd_reports", {})
+    for b in (1400, 2000, 4000):
+        for name, kw in (("achmd-s", {}), ("achmd-s-full", {"reps": "full"})):
+            text, rep = build(canon, b, Config(reference_time=ref, **kw))
+            d["contexts"][f"{name}@{b}"] = text
+            d["achmd_reports"][f"{name}@{b}"] = {"facts_eligible": rep.facts_eligible, "facts_chosen": rep.facts_chosen,
+                                                 "chars": rep.chars, "repaired": rep.repaired}
+        d["contexts"][f"chmd-s-list@{b}"], _ = P.render(canon, b, True)
+    aud = [c.get("audit", {}) for c in cards.values()]
+    d["l0s_audit"] = {k: sum(a.get(k, 0) for a in aud) for k in ("chars_in", "chars_out", "chunks",
+                                                                  "self_statements_lifted", "duplicates_dropped",
+                                                                  "confirmations_with_context")}
+    d["facts"]["l1_l0s"] = sum(len(c.get("facts", [])) for c in cards.values())
+    d["facts"]["l2_l0s"] = len(canon)
+    d["_v14"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
 def add_v6(p: P.Persona, extractor: str, out: Path) -> dict:
     """v6 = v5 with the detail guard in the L2 merge (members whose specifics the merge dropped stay separate)."""
     f = out / "contexts" / f"{p.id}.json"
@@ -324,6 +390,8 @@ def main(argv=None) -> int:
     ap.add_argument("--v6", action="store_true", help="add chmd6 (chmd5 + detail guard in the L2 merge)")
     ap.add_argument("--v7", action="store_true", help="add chmd7 (chmd6 on verified L1 facts)")
     ap.add_argument("--v8", action="store_true", help="add chmd8 (grounded, audited slot writer)")
+    ap.add_argument("--v14", action="store_true", help="add A-CHMD with information-preserving L0 + structured L1")
+    ap.add_argument("--v13", action="store_true", help="add A-CHMD variants (deterministic)")
     ap.add_argument("--v12", action="store_true", help="add chmd12 (attributed per-fact compression)")
     ap.add_argument("--v11", action="store_true", help="add chmd11 (never-mentioned line, budget-adaptive body)")
     ap.add_argument("--v10", action="store_true", help="add chmd10 (chmd5 + attribution pass)")
@@ -370,6 +438,10 @@ def main(argv=None) -> int:
             d = add_v11(p, a.extractor, out)
         if a.v12:
             d = add_v12(p, a.extractor, out)
+        if a.v13:
+            d = add_v13(p, a.extractor, out)
+        if a.v14:
+            d = add_v14(p, a.extractor, out)
         print(f"[ctx] {p.id} l1={d['facts']['l1']} l2={d['facts']['l2_det']}/{d['facts']['l2_llm']}", flush=True)
         return p, d
 

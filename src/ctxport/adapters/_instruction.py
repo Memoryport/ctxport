@@ -18,13 +18,13 @@ INTRO = (
 )
 
 
-def distilled_profile(opts: ExportOptions, short: bool = False) -> str:
+def distilled_profile(opts: ExportOptions, short: bool = False, size: Optional[str] = None) -> str:
     """The `ctxport distill` profile when the export asked for it (opts.extra["distilled"]) and it exists, in the
-    size asked for (opts.extra["profile_size"]: compact (default) | standard | full)."""
+    size asked for (opts.extra["profile_size"]: compact (default) | standard | full), or `size` if given."""
     if not opts.extra.get("distilled"):
         return ""
     from ..distill import profile_file
-    p = profile_file("short" if short else str(opts.extra.get("profile_size") or "compact"))
+    p = profile_file("short" if short else (size or str(opts.extra.get("profile_size") or "compact")))
     if not p.exists():
         return ""
     text = p.read_text(encoding="utf-8")
@@ -52,9 +52,14 @@ class InstructionFileExporter(Exporter):
         if distilled:
             text = f"## About the user (migrated by ctxport)\n\n{INTRO}\n\n" + distilled
             if self.max_chars and len(text) > self.max_chars:
-                short = distilled_profile(opts, short=True) or ""
-                text = (f"## About the user (migrated by ctxport)\n\n{INTRO}\n\n{short}\n"
-                        "<!-- ctxport: the full profile did not fit; this is the importance-ranked selection -->\n")
+                # too long for this target: the next smaller profile that fits (compact ~8k, then the short one),
+                # not straight to the shortest
+                for smaller in ("compact", None):
+                    alt = distilled_profile(opts, short=smaller is None, size=smaller) or ""
+                    # no HTML comment here: the managed block escapes "<!--" inside it, which shows up as text
+                    text = f"## About the user (migrated by ctxport)\n\n{INTRO}\n\n{alt}\n"
+                    if len(text) <= self.max_chars:
+                        break
             return text
         if opts.project:
             name = Path(opts.project).expanduser().resolve().name

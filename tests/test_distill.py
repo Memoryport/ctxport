@@ -596,3 +596,13 @@ def test_recall_pass_adds_missed_facts_once_and_persists_them(store):
     saved = [json.loads(r["card"]) for r in db.execute("SELECT card FROM cards")]
     db.close()
     assert all(c.get("recalled") and any("pharmacist" in f["text"] for f in c["facts"]) for c in saved)
+
+
+def test_run_with_achmd_renderer_writes_budgeted_profiles(store):
+    res = D.run(store, FakeModel(), recall=False, renderer="achmd")
+    assert res["log"]["coverage"]["renderer"] == "achmd-1"
+    for name, limit in (("profile.short.md", 1400), ("profile.compact.md", 8000), ("profile.standard.md", 20000)):
+        p = D.out_dir() / name
+        if p.exists():
+            body = p.read_text(encoding="utf-8")
+            assert len(body) <= limit + 200     # file adds a title line around the rendered memory
