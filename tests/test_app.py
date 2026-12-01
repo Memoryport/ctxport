@@ -234,6 +234,18 @@ def test_app_distill_without_api_key(app, monkeypatch):
         _t.sleep(0.05)
     assert st["profile_exists"] and st["last_run"]["coverage"]["full"] == 1.0
     assert "chemistry teacher" in call(app, "/api/text?target=claude-ai")[1]["text"]
+    # experimental A-CHMD-2 profile writer, chosen in the app
+    assert call(app, "/api/prefs")[1]["renderer"] == "legacy"
+    assert call(app, "/api/prefs", {"renderer": "magic"})[0] == 400
+    assert call(app, "/api/prefs", {"renderer": "achmd2"})[1] == {"profile_size": "compact", "renderer": "achmd2"}
+    assert call(app, "/api/distill/build", {})[0] == 200
+    for _ in range(100):
+        st = call(app, "/api/distill/status")[1]
+        if not st["running"]:
+            break
+        _t.sleep(0.05)
+    assert st["last_run"]["coverage"]["renderer"] == "achmd-2"
+    assert "chemistry teacher" in call(app, "/api/text?target=claude-ai")[1]["text"]
 
 
 def test_app_import_downloads(app, tmp_path, monkeypatch):

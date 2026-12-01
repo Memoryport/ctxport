@@ -350,6 +350,13 @@
             <button id="d-view">查看档案</button>
             <button id="d-build" title="把已经写好的情节卡重新合并成档案，不调用任何模型">生成档案</button>
           </div>
+          <div class="actions">
+            <label class="note" for="d-renderer">档案写法</label>
+            <select id="d-renderer" title="实验版：先检查每一行，再在字数预算内精确挑选事实（不调用模型）；效果还没有经过实验验证">
+              <option value="legacy">标准（默认）</option>
+              <option value="achmd2">A-CHMD-2 实验版</option>
+            </select>
+          </div>
         </div>
       </div>
     </section>
@@ -1162,6 +1169,9 @@ $("#d-folder").onclick = () => run($("#d-folder"), async () => {
   toast(L(`任务文件夹已打开（${r.conversations} 个对话待处理）。在 Agent 里打开它，说“按 TASK.md 处理 conversations/ 里还没有卡片的文件”。`,
     `The task folder is open (${r.conversations} chats to process). Open it in your agent and say “Follow TASK.md and process every file in conversations/ that has no card yet”.`));
 });
+$("#d-renderer").onchange = (e) => api("/api/prefs", { renderer: e.target.value })
+  .then(() => toast(L("下次生成档案时生效", "Applies the next time the profile is built")))
+  .catch((err) => toast(err.message, true));
 $("#d-build").onclick = () => run($("#d-build"), async () => { await api("/api/distill/build", {}); S.running = true; paintGuide(); setTimeout(loadDistill, 600); });
 $("#d-view").onclick = () => openProfile();
 $("#r-reveal").onclick = () => run($("#r-reveal"), async () => {
@@ -1352,7 +1362,11 @@ $("#dr-all-rej").onclick = () => bulk("rejected").catch((e) => toast(e.message, 
 // ------------------------------------------------------------ start
 (async () => {
   if (!TOKEN) { toast(L("缺少访问令牌：请从桌面的 ctxport 图标或 `ctxport app` 打开这个页面", "Missing access token: open this page from the ctxport desktop icon or `ctxport app`"), true); return; }
-  try { S.size = (await api("/api/prefs")).profile_size || "compact"; } catch { /* default */ }
+  try {
+    const pr = await api("/api/prefs");
+    S.size = pr.profile_size || "compact";
+    $("#d-renderer").value = pr.renderer || "legacy";
+  } catch { /* default */ }
   try { await Promise.all([loadOverview(), loadTargets(), loadAgents(), loadDistill(), loadWebData()]); } catch (e) { toast(e.message, true); }
 })();
 </script>
