@@ -60,3 +60,12 @@ every combination without trying them one by one (checked against brute force in
 Guaranteed by construction: the memory never exceeds B characters, no line is cut, every line comes from one fact,
 excluded facts never appear, the choice is optimal for the score above. Not guaranteed: that the score matches what
 real readers do — that is an experimental question (DEV_RESULTS.md).
+
+## A-CHMD-2 in one paragraph
+
+A-CHMD-2 keeps the same idea but (1) lets a fact into the memory only if its evidence is a user statement that
+contains the value in the same sentence (evidence states), (2) checks every candidate line before optimization instead
+of repairing afterwards, (3) adds "set-up" lines for entities (a fact can be written under "- The user's sister Iris:")
+and solves the resulting tree-shaped knapsack exactly, (4) scores lines by expected utility relative to omitting them,
+and (5) marks facts as current, historical, superseded or conflicting. A full Chinese explanation with worked examples
+is in EXPLAINER-zh.md.

@@ -973,8 +973,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--agent", choices=["claude-code", "codex", "folder"],
                    help="let your own agent write the cards (no API key)")
     p.add_argument("--api", action="store_true", help="advanced: use the endpoint configured with `ctxport llm set`")
-    p.add_argument("--renderer", choices=["legacy", "achmd"], default="legacy",
-                   help="profile renderer: legacy (default) or the experimental A-CHMD budget optimizer (docs/achmd)")
+    p.add_argument("--renderer", choices=["legacy", "achmd", "achmd2"], default="legacy",
+                   help="profile renderer: legacy (default), or the experimental A-CHMD-1 / A-CHMD-2 budget "
+                        "optimizers (docs/achmd); achmd2 also writes profile.achmd2-report.json")
     p.add_argument("--no-recall", dest="recall", action="store_false",
                    help="skip the second pass that finds facts the first one missed (on by default: it is part of "
                         "the method evaluated in docs/paper; it about doubles the extraction usage)")

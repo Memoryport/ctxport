@@ -86,6 +86,36 @@ def set_profile_size_pref(size: str) -> dict:
     return {"profile_size": size}
 
 
+RENDERERS = ("legacy", "achmd2")      # profile writers the app offers (achmd2 is experimental, docs/achmd)
+
+
+def renderer_pref() -> str:
+    """How length-limited profiles are written: the standard writer (default) or experimental A-CHMD-2."""
+    try:
+        v = json.loads(_prefs_file().read_text(encoding="utf-8")).get("renderer")
+    except (OSError, ValueError, AttributeError):
+        v = None
+    return v if v in RENDERERS else "legacy"
+
+
+def set_prefs(payload: dict) -> dict:
+    """Update the app preferences named in `payload` (profile_size, renderer)."""
+    if "profile_size" in payload and payload["profile_size"] not in SIZES:
+        raise ValueError(f"unknown size {payload['profile_size']}")
+    if "renderer" in payload and payload["renderer"] not in RENDERERS:
+        raise ValueError(f"unknown renderer {payload['renderer']}")
+    try:
+        prefs = json.loads(_prefs_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        prefs = {}
+    for k in ("profile_size", "renderer"):
+        if k in payload:
+            prefs[k] = payload[k]
+    ensure_private_dir(default_home())
+    private_write_text(_prefs_file(), json.dumps(prefs))
+    return {"profile_size": profile_size_pref(), "renderer": renderer_pref()}
+
+
 def _size(v) -> str:
     return v if v in SIZES else profile_size_pref()
 
@@ -276,13 +306,21 @@ def distill_status() -> dict:
     from .distill import out_dir
     p = out_dir() / "profile.md"
     runs = sorted(out_dir().glob("run-*.json")) if out_dir().exists() else []
-    last = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else None
+    try:
+        last = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else None
+    except (OSError, ValueError):          # being rewritten right now (Windows locks files during a replace)
+        last = None
     with _DISTILL_LOCK:
         st = {k: (list(v) if isinstance(v, list) else v) for k, v in _DISTILL.items()}
     st["lines"] = st["lines"][-30:]
     from .distill import profile_file
-    sizes = {k: len(profile_file(k).read_text(encoding="utf-8")) for k in SIZES} if p.exists() else {}
-    st.update({"profile_exists": p.exists(), "profile_chars": len(p.read_text(encoding="utf-8")) if p.exists() else 0,
+    def _chars(f) -> int:
+        try:
+            return len(f.read_text(encoding="utf-8"))
+        except OSError:                    # missing, or being replaced by a running build
+            return 0
+    sizes = {k: _chars(profile_file(k)) for k in SIZES} if p.exists() else {}
+    st.update({"profile_exists": p.exists(), "profile_chars": _chars(p) if p.exists() else 0,
                "last_run": last, "sizes": sizes})
     return st
 
@@ -416,7 +454,7 @@ def build_profile_now(note=None, writer=None) -> dict:
             D.agent_import(s, D.work_dir("agent"))
         if (D.work_dir("web") / "responses").is_dir():
             D.manual_import(s, D.work_dir("web"))
-        r = D.run(s, None, polish=False, progress=note, writer=writer)
+        r = D.run(s, None, polish=False, progress=note, writer=writer, renderer=renderer_pref())
     return {"chars": r["chars"], "log": r["log"]}
 
 
@@ -654,7 +692,7 @@ class AppHandler(BaseHTTPRequestHandler):
             if u.path == "/api/distill/options":
                 return self._json(200, distill_options())
             if u.path == "/api/prefs":
-                return self._json(200, {"profile_size": profile_size_pref()})
+                return self._json(200, {"profile_size": profile_size_pref(), "renderer": renderer_pref()})
             if u.path == "/api/distill/preview":
                 return self._json(200, distill_preview(_limit(q.get("limit")), q.get("agent", ""), q.get("model", ""),
                                                        q.get("effort", ""), q.get("mode", "direct")))
@@ -738,7 +776,7 @@ class AppHandler(BaseHTTPRequestHandler):
             if path == "/api/memories/update":
                 return self._json(200, memories_update(payload))
             if path == "/api/prefs":
-                return self._json(200, set_profile_size_pref(str(payload.get("profile_size"))))
+                return self._json(200, set_prefs(payload))
             if path == "/api/agent/apply":
                 return self._json(200, apply_agent(str(payload.get("key")), payload.get("project") or None,
                                                    _size(payload.get("size"))))

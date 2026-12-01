@@ -170,6 +170,22 @@ def private_write_text(path: Path, text: str) -> None:
     private_write_bytes(path, text.encode("utf-8"))
 
 
+_WINDOWS = os.name == "nt"
+
+
+def _replace(src: Path, dst: Path, attempts: int = 20) -> None:
+    """os.replace, retried on Windows while another handle (a reader such as the app's status poll) has `dst` open:
+    Windows refuses to replace an open file with PermissionError; POSIX never does."""
+    for i in range(attempts):
+        try:
+            os.replace(src, dst)
+            return
+        except PermissionError:
+            if not _WINDOWS or i == attempts - 1:
+                raise
+            time.sleep(0.05 * (i + 1))
+
+
 def private_write_bytes(path: Path, data: bytes) -> None:
     """Atomically write `data` to `path` with 0600 permissions (temp file in the same dir + os.replace)."""
     path = Path(path)
@@ -178,7 +194,7 @@ def private_write_bytes(path: Path, data: bytes) -> None:
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(data)
-        os.replace(tmp, path)
+        _replace(tmp, path)
     except BaseException:
         try:
             os.unlink(tmp)

@@ -106,3 +106,25 @@ def test_size_filter_finds_the_same_duplicates_as_a_full_scan(tmp_path):
                                                                        (m.id,))), default=(0, None))
         assert (got["id"] if got else None) == (full[1] if full[0] >= store.NEAR_DUPLICATE else None), t
     s.close()
+
+
+def test_private_write_retries_replace_while_a_reader_holds_the_file_on_windows(tmp_path, monkeypatch):
+    # Windows refuses os.replace onto a file another handle has open (e.g. the app polling the profile size)
+    from ctxport import store as S
+    real, calls = S.os.replace, {"n": 0}
+
+    def flaky(src, dst):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise PermissionError(5, "Access is denied")
+        real(src, dst)
+    monkeypatch.setattr(S.os, "replace", flaky)
+    monkeypatch.setattr(S, "_WINDOWS", True)
+    S.private_write_text(tmp_path / "profile.md", "hello")
+    assert (tmp_path / "profile.md").read_text() == "hello" and calls["n"] == 3
+    monkeypatch.setattr(S, "_WINDOWS", False)                 # POSIX: a PermissionError is real, not retried
+    calls["n"] = 0
+    import pytest
+    with pytest.raises(PermissionError):
+        S.private_write_text(tmp_path / "other.md", "x")
+    assert calls["n"] == 1 and not list(tmp_path.glob(".other.md.*.tmp"))

@@ -606,3 +606,10 @@ def test_run_with_achmd_renderer_writes_budgeted_profiles(store):
         if p.exists():
             body = p.read_text(encoding="utf-8")
             assert len(body) <= limit + 200     # file adds a title line around the rendered memory
+
+
+def test_run_with_achmd2_renderer_writes_report(store):
+    res = D.run(store, FakeModel(), recall=False, renderer="achmd2")
+    assert res["log"]["coverage"]["renderer"] == "achmd-2"
+    rep = json.loads((D.out_dir() / "profile.achmd2-report.json").read_text(encoding="utf-8"))
+    assert rep["short"]["algorithm"].startswith("achmd-2") and rep["short"]["chars"] <= 1400

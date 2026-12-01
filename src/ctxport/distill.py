@@ -862,6 +862,14 @@ def run(store: Store, client=None, platform: Optional[str] = None, limit: Option
         ref = max((c.get("last") or 0) for c in canon) if canon else None
         built = {k: _abuild(canon, n, _ACfg(reference_time=ref)) for k, n in sizes.items()}
         rendered = {k: (t, r.facts_chosen / max(1, len(canon))) for k, (t, r) in built.items()}
+    elif renderer == "achmd2":
+        # experimental A-CHMD-2 renderer (docs/achmd): verified candidates, exact optimization, final verification
+        from dataclasses import asdict as _asdict
+        from .achmd2 import Config as _A2Cfg, build as _a2build
+        ref = max((c.get("last") or 0) for c in canon) if canon else None
+        built = {k: _a2build(canon, n, _A2Cfg(reference_time=ref)) for k, n in sizes.items()}
+        rendered = {k: (t, len(r.selected) / max(1, len(canon))) for k, (t, r) in built.items()}
+        achmd2_reports = {k: _asdict(r) for k, (_t, r) in built.items()}
     elif write is not None:
         if progress:
             progress(f"writing profiles ({', '.join(f'{k} {n}' for k, n in sizes.items())} chars)")
@@ -870,13 +878,16 @@ def run(store: Store, client=None, platform: Optional[str] = None, limit: Option
     tiers = rendered
     log.coverage = {"full": round(cov, 4), "chatgpt_1400": round(short_cov, 4),
                     **{k: round(v[1], 4) for k, v in tiers.items()}}
-    log.coverage["renderer"] = "achmd-1" if renderer == "achmd" else "legacy"
+    log.coverage["renderer"] = {"achmd": "achmd-1", "achmd2": "achmd-2"}.get(renderer, "legacy")
     log.usage = dict(getattr(client, "usage", {}) or {})
     d = ensure_private_dir(out_dir())
     stamp = time.strftime("%Y%m%d-%H%M%S")
     private_write_text(d / "profile.md", "# My background / 我的背景\n\n" + full + "\n")
     private_write_text(d / "profile.annotated.md", doc + "\n")
     private_write_text(d / "profile.short.md", short)
+    if renderer == "achmd2":
+        # why each fact was selected, omitted or rejected (heuristic scores, not calibrated probabilities)
+        private_write_text(d / "profile.achmd2-report.json", json.dumps(achmd2_reports, ensure_ascii=False, indent=1))
     for k, (text, frac) in tiers.items():
         note = (f"\n（这是按类别和重要度挑选的版本，包含全部 {len(canon)} 条中的 {round(frac * len(canon))} 条。"
                 "需要更多细节时，用 ctxport MCP 的 search_memory 查完整档案，用 search_history 查原始对话。）\n"
