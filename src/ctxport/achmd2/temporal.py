@@ -6,14 +6,14 @@ legacy sentences a coarse predicate and object are detected with the patterns in
 
 Rules (each decision is stored in `fact.status_reason`):
 
-1. A fact whose wording or tense is past ("used to", "when I lived in", tense="past") is *historical*. It never
-   replaces a current value: "When I lived in Shanghai ..." in November does not overwrite "I live in Waterloo" from
-   September.
+1. A fact whose tense is past, or whose wording is past ("used to", "when I lived in") without a present or change
+   marker, is *historical*. It never replaces a current value: "When I lived in Shanghai ..." in November does not
+   overwrite "I live in Waterloo" from September. "X, previously Y" and "moved from A to B" are change statements.
 2. Plans are *plan*; a plan with a cancellation cue ("canceled", "decided not to", "取消") is *canceled*.
 3. Among the remaining facts of a single-valued slot with different objects, a newer fact *supersedes* an older one
-   only if it carries a change or correction cue ("moved", "now", "switched", "actually", "其实", "搬到") or the older
-   one is explicitly past. Otherwise both are kept as *conflict*: the memory shows both with their months, and the
-   reader is not told which is current.
+   only if it carries a change or correction cue ("moved", "now", "switched", "actually", "其实", "搬到"). Otherwise
+   both are kept as *conflict*. Superseded and conflicting facts are not deleted (questions about a previous value
+   need them): they are rendered only in their full, dated form, with a lower utility weight.
 4. Observation time is never used as validity time: `valid_from` is filled only from an explicit time expression in
    the fact (the extractor's `time` field), never from the message timestamp.
 
@@ -25,8 +25,8 @@ import re
 
 
 SINGLE_VALUED = {"lives_in", "works_as", "works_at", "studied_at", "name", "age"}
-_PAST = re.compile(r"\b(?:used to|when I (?:lived|was|worked)|back when|formerly|previously|former|years ago|"
-                   r"as a kid|in the past|no longer)\b|以前|曾经|过去|小时候|那时候|当年", re.I)
+_PAST = re.compile(r"\b(?:used to|when I (?:lived|was|worked)|back when|formerly|years ago|as a kid|in the past)\b|"
+                   r"以前|曾经|过去|小时候|那时候|当年", re.I)
 _CHANGE = re.compile(r"\b(?:moved|now|switched|changed|new job|started (?:at|working)|joined|transferred|"
                      r"currently|recently)\b|搬到|现在|换了|换到|转到|入职|目前", re.I)
 _CORRECT = re.compile(r"\b(?:actually|correction|I meant|to clarify|not .{1,30} but)\b|其实|更正|纠正|我是说", re.I)
@@ -57,7 +57,11 @@ def predicate_of(f) -> tuple:
 
 
 def _past(f) -> bool:
-    return f.tense == "past" or bool(_PAST.search(f.text))
+    """Past wording without a present or change marker. "X, previously Y" and "moved from A to B" describe a change
+    (the current value plus an earlier one), so they are not historical."""
+    if f.tense == "past":
+        return True
+    return bool(_PAST.search(f.text)) and not _CHANGE.search(f.text) and not re.search(r"\bpreviously\b|之前", f.text)
 
 
 def resolve(facts: list) -> dict:

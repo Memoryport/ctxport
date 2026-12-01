@@ -11,7 +11,7 @@ check (`semantic.check`) can verify it exactly. Kinds and what carries ownership
   anchored  "  - is a pharmacist"   under the node "- The user's sister Iris:"   needs its entity anchor (dependency)
 
 `header=False` removes compact/tight (ownership must not depend on a header line that a reader may ignore).
-Facts with status "conflict" keep only full (their months tell the reader which came first).
+Facts with status "conflict" or "superseded" keep only full (their months tell the reader which came first).
 """
 from __future__ import annotations
 
@@ -71,7 +71,7 @@ def anchored_rest(text: str) -> str:
 def candidates(f, header: bool = True, entity_label: Optional[str] = None) -> list:
     m = month(f.observed_last)
     out = [Candidate(f.id, "full", f"- [{m}] {f.text}" if m else f"- {f.text}", 0.0, 0.0)]
-    if f.status == "conflict":
+    if f.status in ("conflict", "superseded"):
         return out
     dated = f.changed or f.status in ("historical", "plan") or bool(f.time)
     if m:

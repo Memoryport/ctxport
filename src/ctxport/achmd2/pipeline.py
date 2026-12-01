@@ -30,7 +30,7 @@ from .semantic import check as semantic_check
 from .temporal import resolve
 from .utility import OutcomeModel, query_weight, reference_time, score
 
-ALGORITHM_VERSION = "achmd-2"
+ALGORITHM_VERSION = "achmd-2.dev2"   # dev1 = commit b299184 (temporal rule revised on S dev questions)
 CATEGORY_ORDER = ("identity", "work", "study", "preference", "project", "tooling", "goal", "constraint", "general")
 HEADER_SELF = "About the user:"
 
@@ -47,7 +47,7 @@ class Config:
     semantic: bool = True            # semantic candidate checks before optimization
     kinds: tuple = ("full", "plain", "self", "compact", "tight", "anchored")
     unknown: str = "none"            # none | abstain
-    include_history: bool = True     # render historical facts (marked by their own wording)
+    include_history: bool = True     # render historical and superseded facts (full, dated form only)
     max_reopt: int = 5
     reference_time: Optional[float] = None
     exclude_ids: tuple = ()
@@ -127,7 +127,7 @@ def build(rows: list, budget: int, cfg: Optional[Config] = None, entail=None) ->
         rep.temporal = resolve(facts)
     kept = []
     for f in facts:
-        if f.status == "superseded" or (f.status == "historical" and not cfg.include_history):
+        if f.status in ("historical", "superseded") and not cfg.include_history:
             rep.omitted[f.id] = f"temporal: {f.status} ({f.status_reason})"
         else:
             kept.append(f)

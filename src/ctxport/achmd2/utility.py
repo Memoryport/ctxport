@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from ..achmd.utility import CATEGORY_PRIOR, HALF_LIFE_DAYS
 
 _SPEC = re.compile(r"\d|[A-Z][a-z]+|[一-鿿]{2,}")
-STATUS_WEIGHT = {"current": 1.0, "historical": 0.5, "conflict": 0.8, "plan": 0.8, "canceled": 0.3, "superseded": 0.0}
+STATUS_WEIGHT = {"current": 1.0, "historical": 0.5, "conflict": 0.8, "plan": 0.8, "canceled": 0.3, "superseded": 0.4}
 
 
 @dataclass

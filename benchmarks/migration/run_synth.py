@@ -290,6 +290,102 @@ def add_v14(p: P.Persona, extractor: str, out: Path) -> dict:
     return d
 
 
+ACHMD2_VARIANTS = {  # name -> achmd2.Config kwargs; each isolates one change against achmd2 (the full method)
+    "achmd2": {},
+    "achmd2-v1util": {"estimator": "v1"},          # A-CHMD-1 utility surrogate
+    "achmd2-noent": {"entities": False},           # no entity anchors
+    "achmd2-notemp": {"temporal": False},          # no temporal status resolution
+    "achmd2-nosem": {"semantic": False},           # no semantic candidate checks
+    "achmd2-self": {"header": False},              # self-contained lines only (no header-dependent forms)
+    "achmd2-greedy": {"solver": "greedy"},
+    "achmd2-abst": {"unknown": "abstain"},
+}
+ACHMD2_BUDGETS = (500, 1000, 1400, 2000, 3000, 4000, 8000)
+
+
+def add_v15(p: P.Persona, extractor: str, out: Path) -> dict:
+    """A-CHMD-2 renderer variants on the same recall-pass canonical facts as chmd5/chmd11/achmd (deterministic)."""
+    from ctxport.achmd2 import ALGORITHM_VERSION, Config, build
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v15") == ALGORITHM_VERSION:            # rebuilt only when the algorithm version changes
+        return d
+    if d.get("_v15"):                                  # keep the previous version's reports for comparison
+        d.setdefault("achmd2_history", {})[str(d["_v15"])] = d.get("achmd2_reports", {})
+    canon3 = P.canonical(P.recall_cards(p, extractor), merger=extractor)
+    ref = max((c.get("last") or 0) for c in canon3) if canon3 else None
+    d.setdefault("achmd2_reports", {})
+    for name, kw in ACHMD2_VARIANTS.items():
+        for b in ACHMD2_BUDGETS:
+            cfg = Config(reference_time=ref, **kw)
+            text, rep = build(canon3, b, cfg)
+            d["contexts"][f"{name}@{b}"] = text
+            d["achmd2_reports"][f"{name}@{b}"] = {
+                "algorithm": ALGORITHM_VERSION, "config_hash": rep.config_hash, "facts_eligible": rep.facts_eligible,
+                "selected": len(rep.selected), "chars": rep.chars, "objective": rep.objective,
+                "rejected": len(rep.rejected), "banned": len(rep.banned), "reoptimizations": rep.reoptimizations,
+                "anchors": len(rep.anchors), "temporal": rep.temporal, "entities": rep.entities,
+                "kinds": dict(__import__("collections").Counter(x["candidate"].rsplit(":", 1)[1]
+                                                                for x in rep.selected)),
+                "issues": rep.issues}
+    d["_v15"] = ALGORITHM_VERSION
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
+def a2_claims(p: P.Persona, extractor: str, mode: str = "adaptive", log=None) -> list:
+    """achmd2 L0 + L1 for one persona; claims (all states) cached as cards-<tag>-a2-<mode>.json per conversation."""
+    from dataclasses import fields as dc_fields
+    from ctxport.achmd2.claims import Claim
+    from ctxport.achmd2.extract import extract
+    from ctxport.achmd2.preprocess import preprocess
+    path = p.dir / f"cards-{P._tag(extractor)}-a2-{mode}.json"
+    cache = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    names = {x.name for x in dc_fields(Claim)}
+
+    def chat(system, user):
+        r = P.llm.call(extractor, user, system=P.llm.STRICT + " " + system)
+        if log is not None and not r.get("cached"):
+            log["input"] += r["usage"]["input"]
+            log["output"] += r["usage"]["output"]
+            log["calls"] += 1
+        return r["text"]
+
+    def one(conv):
+        chunks, audit = preprocess(conv)
+        claims, usage = extract(chunks, chat, mode)
+        return conv.id, {"claims": [c.to_dict() for c in claims], "audit": audit.__dict__, "usage": usage.__dict__}
+
+    todo = [c for c in p.convs if c.id not in cache]
+    with ThreadPoolExecutor(max(1, P.PARALLEL)) as ex:
+        for cid, rec in ex.map(one, todo):
+            cache[cid] = rec
+    path.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    return [Claim(**{k: v for k, v in c.items() if k in names}) for rec in cache.values() for c in rec["claims"]]
+
+
+def add_v16(p: P.Persona, extractor: str, out: Path) -> dict:
+    """A-CHMD-2 with its own upstream (bounded L0, structured claims with evidence states, adaptive recall, canonical
+    merge). Needs the model; cached and resumable per conversation."""
+    from collections import Counter
+    from ctxport.achmd2 import Config, build
+    from ctxport.achmd2.canon import merge
+    f = out / "contexts" / f"{p.id}.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d.get("_v16"):
+        return d
+    d["cost"]["l1_a2"] = {"input": 0, "output": 0, "calls": 0}
+    claims = a2_claims(p, extractor, "adaptive", d["cost"]["l1_a2"])
+    canon, diag = merge(claims)
+    ref = max((c.get("last") or 0) for c in canon) if canon else None
+    for b in ACHMD2_BUDGETS:
+        d["contexts"][f"achmd2-grounded@{b}"], _ = build(canon, b, Config(reference_time=ref))
+    d["a2_diag"] = {**diag, "states": dict(Counter(c.state for c in claims))}
+    d["_v16"] = True
+    f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    return d
+
+
 def add_v6(p: P.Persona, extractor: str, out: Path) -> dict:
     """v6 = v5 with the detail guard in the L2 merge (members whose specifics the merge dropped stay separate)."""
     f = out / "contexts" / f"{p.id}.json"
@@ -392,6 +488,8 @@ def main(argv=None) -> int:
     ap.add_argument("--v8", action="store_true", help="add chmd8 (grounded, audited slot writer)")
     ap.add_argument("--v14", action="store_true", help="add A-CHMD with information-preserving L0 + structured L1")
     ap.add_argument("--v13", action="store_true", help="add A-CHMD variants (deterministic)")
+    ap.add_argument("--v15", action="store_true", help="add A-CHMD-2 renderer variants (deterministic)")
+    ap.add_argument("--v16", action="store_true", help="add A-CHMD-2 with its own upstream (model calls)")
     ap.add_argument("--v12", action="store_true", help="add chmd12 (attributed per-fact compression)")
     ap.add_argument("--v11", action="store_true", help="add chmd11 (never-mentioned line, budget-adaptive body)")
     ap.add_argument("--v10", action="store_true", help="add chmd10 (chmd5 + attribution pass)")
@@ -442,6 +540,10 @@ def main(argv=None) -> int:
             d = add_v13(p, a.extractor, out)
         if a.v14:
             d = add_v14(p, a.extractor, out)
+        if a.v15:
+            d = add_v15(p, a.extractor, out)
+        if a.v16:
+            d = add_v16(p, a.extractor, out)
         print(f"[ctx] {p.id} l1={d['facts']['l1']} l2={d['facts']['l2_det']}/{d['facts']['l2_llm']}", flush=True)
         return p, d
 
