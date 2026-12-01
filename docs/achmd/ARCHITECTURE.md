@@ -120,3 +120,41 @@ A-CHMD(C, B, cfg):
   while |Z| > B: drop lowest-utility line; re-render
   return Z, report(config hash, counts, representations, chars, objective, repairs, issues)
 ```
+
+---
+
+# A-CHMD-2 (algorithm version `achmd-2.dev2`, package `src/ctxport/achmd2/`)
+
+A-CHMD-1 above is frozen as a baseline. A-CHMD-2 changes the architecture as follows; details and proofs are in the
+linked documents.
+
+```
+conversations
+  └─ L0 preprocess   bounded chunks (len ≤ max_chunk), stable message ids, code-point spans, scoped confirmations
+       └─ L1 extract     structured claims; single / two-pass / adaptive recall; usage accounting
+            └─ claims       strict validation; evidence states VERIFIED … REJECTED; only VERIFIED/SUPPORTED are trusted
+                 └─ L2 canon     merge of durable claims by structured key; provenance; source-coverage check
+                      └─ entities  registry (relation + normalized name), unresolved entities kept apart
+                      └─ temporal  current / historical / superseded / conflict / plan / canceled, with reasons
+                           └─ L3 utility   expected utility, normalized outcome probabilities, omission baseline
+                                └─ L4 represent  candidates by token deletion (full, plain, self, compact, tight, anchored)
+                                     └─ semantic  candidate checks (bidirectional lexical coverage) BEFORE optimization
+                                          └─ optimize  exact tree DP: headers and entity anchors as set-up nodes
+                                               └─ L5 pipeline serialize → verify full text → ban + re-optimize
+incremental: content-addressed per-chunk claim cache, deletion purges derived claims
+```
+
+Legacy CHMD canonical facts (sentences) are also accepted, so the renderer can be compared with A-CHMD-1 on identical
+facts (V15). See OPTIMIZATION.md, SEMANTIC_COVERAGE.md, TEMPORAL_MEMORY.md, SECURITY.md, CORRECTNESS.md,
+DEV_RESULTS.md. Guarantee table:
+
+| property | A-CHMD-1 | A-CHMD-2 |
+|---|---|---|
+| exported length ≤ B | yes | yes |
+| reported objective = objective of the exported text | no (pre-repair value) | yes |
+| invalid candidates excluded before optimization | no (repaired afterwards) | yes |
+| optimal for the surrogate over the allowed candidates | yes before repair | yes, after re-optimization |
+| untrusted claims excluded | no (`not ev` made them durable) | yes |
+| chunks within the size bound | no (up to 1,589 for 1,000) | yes |
+| value substitution in a compressed line caught | no | yes (lexical) |
+| answer quality improved | unknown | unknown (no reader results) |

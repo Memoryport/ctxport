@@ -105,3 +105,13 @@ four utility estimators with a fixed reference time, risk model, grouped multipl
 character grid, plus greedy and legacy ranking), strict whole-line serialization, verification + repair, unknown-
 information options, diagnostics. Not implemented (blocked by cost or scope, see LIMITATIONS.md): new L0, LLM
 structured extraction, entity registry, temporal versioning, incremental updates, benchmark redesign, cross-family runs.
+
+---
+
+## Second audit (A-CHMD-2, 2026-12-01)
+
+The defect-by-defect audit of A-CHMD-1 against its own documentation — file and line, reproduction, severity, fix,
+regression test, status — is in CORRECTNESS.md. Two statements of this file and of LIMITATIONS.md were wrong for the
+code they described: the L0 module documented "every user sentence is in some chunk" and bounded chunks, but chunks
+could exceed `max_chunk` (CORRECTNESS #6); the extractor documented "a fact whose evidence lines are all ASSISTANT lines
+is not used", but a fact with *no* valid evidence was durable (CORRECTNESS #1).

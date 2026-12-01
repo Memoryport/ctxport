@@ -46,3 +46,22 @@ Possibly new as a combination (no prior work found in this pass, which is not ev
     arXiv:2502.12110.
 [6] A. Kamath, R. Jia, P. Liang. Selective Question Answering under Domain Shift. ACL 2020, pp. 5684–5696.
     doi:10.18653/v1/2020.acl-main.503.
+
+## Search pass for A-CHMD-2 (2026-12-01): candidates found, not yet read or verified
+
+Found by two web searches; listed so a reader can check them. None is cited as support for any claim until its
+bibliographic details and content have been read.
+
+* MacPaw AI&Research, "Portable Memory" (open standard proposal for moving assistant memory between vendors):
+  https://research.macpaw.com/publications/portable-memory/portable-memory.pdf — closest to the migration problem; a
+  file format with manifests and deletion, not a budgeted distillation method.
+* PC-SubMax: prompt compression as regularized submodular maximization under a knapsack constraint,
+  https://arxiv.org/pdf/2609.32474 — sentence selection, no per-unit representation choice.
+* Knapsack-constrained context selection for generation, ACL Findings 2026, https://aclanthology.org/2026.findings-acl.2114.pdf
+* Decision-aware memory cards for tool-using agents, https://arxiv.org/pdf/2606.08151
+* First-chunk selection for tool responses (greedy knapsack), https://arxiv.org/pdf/2608.26130
+* A multiple-choice knapsack for compressing model weights (formulation only), https://arxiv.org/pdf/2604.09595
+
+Search result in one sentence: no paper found that combines per-fact representation choice (multiple-choice knapsack
+with set-up costs) with attribution-preserving checks for a portable personal memory; this is not evidence that none
+exists.

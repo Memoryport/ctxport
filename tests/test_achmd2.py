@@ -205,6 +205,9 @@ def test_preprocess_code_comments_secrets_and_bad_args():
     ch, a = preprocess(conv([("user", t)]))
     assert "(comment in the code) I am a nurse on the night shift" in ch[0].text
     assert "sk-abcdefghijklmnopqrstuvwx123" not in ch[0].text and a.technical_compressed > 0
+    code = "```\nAPI_KEY = 'sk-abcdefghijklmnopqrstuvwx123'\nprint(1)\n```"
+    ch2, _ = preprocess(conv([("user", code)]))
+    assert "sk-abcdefghijklmnopqrstuvwx123" not in ch2[0].text        # code markers are redacted too
     with pytest.raises(ValueError):
         preprocess(conv([("user", "x")]), max_chunk=10)
     with pytest.raises(ValueError):

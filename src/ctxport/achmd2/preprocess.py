@@ -250,7 +250,7 @@ def _segments(conv, audit: Audit) -> list:
         if first is not None:
             seen[key] = first
     for s in segs:
-        if s.role == "user" and s.kind in ("prose", "comment"):
+        if s.role == "user" and s.kind in ("prose", "comment", "code"):
             r = redact(s.text)
             audit.redacted_chars += sum(1 for x, y in zip(r, s.text) if x != y) + abs(len(r) - len(s.text))
             s.text = r
