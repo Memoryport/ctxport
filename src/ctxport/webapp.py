@@ -306,13 +306,21 @@ def distill_status() -> dict:
     from .distill import out_dir
     p = out_dir() / "profile.md"
     runs = sorted(out_dir().glob("run-*.json")) if out_dir().exists() else []
-    last = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else None
+    try:
+        last = json.loads(runs[-1].read_text(encoding="utf-8")) if runs else None
+    except (OSError, ValueError):          # being rewritten right now (Windows locks files during a replace)
+        last = None
     with _DISTILL_LOCK:
         st = {k: (list(v) if isinstance(v, list) else v) for k, v in _DISTILL.items()}
     st["lines"] = st["lines"][-30:]
     from .distill import profile_file
-    sizes = {k: len(profile_file(k).read_text(encoding="utf-8")) for k in SIZES} if p.exists() else {}
-    st.update({"profile_exists": p.exists(), "profile_chars": len(p.read_text(encoding="utf-8")) if p.exists() else 0,
+    def _chars(f) -> int:
+        try:
+            return len(f.read_text(encoding="utf-8"))
+        except OSError:                    # missing, or being replaced by a running build
+            return 0
+    sizes = {k: _chars(profile_file(k)) for k in SIZES} if p.exists() else {}
+    st.update({"profile_exists": p.exists(), "profile_chars": _chars(p) if p.exists() else 0,
                "last_run": last, "sizes": sizes})
     return st
 
