@@ -9,13 +9,14 @@
 - Whole-line serialization with an exact budget; verification (attribution, polarity, injection, secrets, privacy,
   budget) and one-shot repair.
 - Product integration: `ctxport distill --renderer achmd` (default unchanged).
-- Benchmark integration: `run_synth.py --v13` with nine variants × three budgets; development run on S.
+- Benchmark integration: `run_synth.py --v13` (nine variants × three budgets) and `--v14` (L0 + structured L1). Contexts
+  are built on S; reader and rescue runs are pending until the model endpoint recovers.
 
 ## Not implemented in this round (directive sections), and why
 | item | status | blocker |
 |---|---|---|
-| Information-preserving L0 (no head/tail truncation, span maps) | not done | needs re-extraction of every set to measure; cost |
-| LLM structured (subject–predicate–object) extraction, adaptive recall | not done | new prompts + full re-extraction; schema derives fields by rules instead |
+| Information-preserving L0 (no head/tail truncation) | implemented and unit-tested (`achmd/preprocess.py`); span maps not done | downstream effect not measured yet (model endpoint outage) |
+| LLM structured (subject–predicate–object) extraction | implemented and unit-tested (`achmd/extract.py`, `--v14`); adaptive recall not done | downstream effect not measured yet (model endpoint outage) |
 | Entity registry, alias resolution | not done | needs structured extraction first |
 | Temporal versioning (valid-from/to, corrections) | partial: `changed` flag only | needs extraction of temporal expressions |
 | Semantic coverage verification of L2 merges | not done | L2 is reused unchanged so results isolate rendering |
